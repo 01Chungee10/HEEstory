@@ -85,7 +85,7 @@ const office=(()=>{
   const list=inquiries.map((m,i)=>filter<0||m.mode===modes[filter]?
    B('oxUnit:'+i,'<b>'+(i+1)+'</b><span>'+m.title+'<small>'+m.lesson+' · '+m.mode+'</small></span><em>'+(d.seen[i]?'✓':'›')+'</em>','oxRow'):'').join('');
   open('40강 수사 지도',tabs(1)+'<div class="oxModes">'+['전체',...modes].map((w,i)=>B('oxUnits:'+(i-1),w,'small '+(filter===i-1?'ok':''))).join('')+'</div>'+
-   '<p class="muted">주제를 누르면 새 단서로 수사가 시작돼. 조사 중인 사건은 번호 탭에 남아.</p><div class="oxList">'+list+'</div>',names[s.player]+' · '+Object.keys(d.seen).length+' / 40개 주제 해결')
+   '<p class="muted">처음엔 한 주제로 다섯 시대를 비교해. 해결한 뒤에는 단서가 바뀌어. 조사 중인 사건은 번호 탭에 남아.</p><div class="oxList">'+list+'</div>',names[s.player]+' · '+Object.keys(d.seen).length+' / 40개 주제 해결')
  }
  function stats(){
   const d=data(),m=trails.summary(d.book),pending=due(),worst=weakQuestion();
@@ -133,6 +133,8 @@ const office=(()=>{
  }
  function request(unit,term=-1){
   const d=data();
+  // 첫 탐험에서는 같은 주제의 기록을 비교하고 이후에는 다양한 기록을 섞어 회상한다.
+  if(term===-1&&!d.seen[unit])return start(trails.decode(inquiries[unit].featured));
   let id;
   for(let j=0;j<10;j++){
    id=trails.pick(unit,term);
@@ -283,12 +285,16 @@ const office=(()=>{
  }
  const target=t=>t.unit?0:t.index;
  const option=(t,x)=>t.apply?inquiries[t.index].test[1].split('/')[x]:t.unit?inquiries[t.index].options[x]:terms[x][t.reverse?3:2];
+ function theme(r){
+  const m=inquiries[r.unit];
+  return m?.featured===r.id?m.theme:''
+ }
  function drill(r){
   const solo=r.stage==='practice',current=r.queue[0];
   const t=r.test??=task(solo?current:'t'+current,solo);
   const complete=t.answer!=null,hit=t.answer===target(t);
   const title=t.apply?'새 자료로 도전':t.unit?'핵심 판단 다시 보기':t.reverse?'어떤 설명이 맞을까?':'기록의 이름을 찾아 줘';
-  let body=(solo?'':(r.recovered===0?'<p class="oxGuide">현장에 다섯 시대의 기록이 섞였어. 이름과 설명을 짝지은 뒤 같은 단원의 기록을 찾아 줘.</p>':''))+'<div class="oxPrompt"><b>'+(t.unit?unitLabel(t.index):t.reverse?'이름에서 설명 떠올리기':'설명에서 이름 떠올리기')+'</b><p id="narration">'+t.prompt+'</p></div>';
+  let body=(solo?'':(r.recovered===0?'<p class="oxGuide">'+(theme(r)?'<b>‘'+theme(r)+'’</b> 주제로 다섯 시대를 비교해 보자.':'현장에 다섯 시대의 기록이 섞였어.')+' 이름과 설명을 짝지은 뒤 같은 단원의 기록을 찾아 줘.</p>':''))+'<div class="oxPrompt"><b>'+(t.unit?unitLabel(t.index):t.reverse?'이름에서 설명 떠올리기':'설명에서 이름 떠올리기')+'</b><p id="narration">'+t.prompt+'</p></div>';
   if(complete){
    const detail=t.apply?inquiries[t.index].test[2]:t.unit?inquiries[t.index].why:terms[t.index][3];
    body+='<div class="oxResult '+(hit?'right':'retry')+'"><h3>'+(hit?(t.tip?'도움을 받아 찾았어':'맞아, 기록을 찾았어!'):'두 단서를 비교해 봐')+'</h3>'+
@@ -381,8 +387,8 @@ const office=(()=>{
   const report='<div class="oxWin">'+loot(m.ch)+'<div><b>'+m.title+'</b><p>'+m.why+'</p></div></div>'+
    '<p>다섯 기록 중 첫 시도에 혼자 찾은 기록 <b>'+(5-r.mistakes.length)+'장</b> · '+(clean?'현장 추론 성공':'현장 추론 복습 예정')+'</p>'+
    row(B('oxStart','다음 수사'),...(due().length?[small('oxReview','기억 점검')]:[]),small('oxStats','학습 기록'))+
-   '<details class="watch"><summary>되찾은 기록 5장</summary>'+r.cards.map(j=>'<p><b>'+nameOf(terms[j][0])+' · '+terms[j][2]+'</b><br>'+terms[j][3]+'</p>').join('')+'</details>'+
-   links(r.unit)+row(small('train:'+m.ch,'이 시대 한능검 연습'))+nav(r.id);
+   '<details class="watch"><summary>되찾은 기록 5장'+(theme(r)?' · '+theme(r):'')+'</summary>'+r.cards.map(j=>'<p><b>'+nameOf(terms[j][0])+' · '+terms[j][2]+'</b><br>'+terms[j][3]+'</p>').join('')+'</details>'+
+   links(r.unit)+row(small('train:'+m.ch,'이 시대 한능검 연습'),small('oxId:'+m.featured,'주제 수사 다시 풀기'))+nav(r.id);
   open('사건 해결!',report,names[s.player]+' · '+code(r.id)+' · '+Object.keys(d.seen).length+' / 40주제');burst()
  }
  function action(cmd,i){
