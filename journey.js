@@ -57,7 +57,7 @@ function hud(){
  $('guidebar').innerHTML=B('atlas','시대 지도','mapTab')+B('index','전 범위','mapTab')+B('exams','한능검','mapTab accent');
 }
 function route(){
- const c=room(),pts=spotXY[c.id],seq=[...pts].sort((a,b)=>a[1]-b[1]);
+ const c=room(),pts=spotXY[c.id].map(([x,y],i)=>[i===1&&matchMedia('(max-aspect-ratio:6/5)').matches?Math.max(54,x):x,y]),seq=[...pts].sort((a,b)=>a[1]-b[1]);
  $('back').className='worldart focusMap bg'+Math.floor(c.id/4);
  $('back').style.backgroundPosition=`${c.id%2?99.6:.4}% ${c.id%4>1?99.6:.4}%`;
  const line=seq.map(([x,y])=>[x*15.85,y*9.92+20]);
@@ -69,14 +69,14 @@ function rail(){
 }
 function card(){
  const m=focusM(),c=room(),i=c.ids.indexOf(m.id),time=stage==='time',atHome=stage==='home',hint=time?m.time:"들은 단서를 떠올려 봐. 지도에서 장소를 누르면 특징이 보여.";
- let title=atHome?c.story:m.title,tag=atHome?c.title+' · '+(c.id+1)+'/12':names[owner(time?0:1)]+' · '+(time?'시간':'장소')+' '+(i+1)+'/'+c.ids.length;
+ let title=atHome?(m.id===c.ids[0]?c.story:m.title):m.title,tag=atHome?c.title+' · '+(c.id+1)+'/12':names[owner(time?0:1)]+' · '+(time?'시간':'장소')+' '+(i+1)+'/'+c.ids.length;
  const overview=['사냥꾼이 두고 간 도구를 찾아 떠나자. 돌에 남은 자국이 첫 단서야!','법과 풍습, 시장에 남은 흔적으로 옛 나라를 찾아봐.','왕의 비석과 철, 도읍에 남은 단서를 모아 보자.','남쪽 신라와 북쪽 발해의 흔적을 이어 보자.','새로운 왕조를 세우고 국경을 지킨 사람들을 만나자.','전쟁 속에서 경전을 새긴 사람들의 발자취를 따라가자.','왕궁에서 바다까지, 조선을 바꾼 사람들을 만나 보자.','성벽과 시장을 탐험해 백성의 생활이 어떻게 바뀌었는지 알아봐.','항구가 열리고 세계와 이어진 시대로 떠나자.','나라를 되찾으려는 사람들의 발자취를 찾아보자.','광복을 맞은 사람들은 어떤 나라를 만들고 싶었을까?','시민이 세상을 바꾼 순간들을 모아 마지막 장을 완성하자.'];
- let copy=atHome?(numDone()===50?'모든 시대를 탐험했어. 이제 한능검 모의시험에 도전해 봐!':overview[c.id]):hint;
+ let copy=atHome?(numDone()===50?'모든 시대를 탐험했어. 이제 한능검 모의시험에 도전해 봐!':(m.id===c.ids[0]?overview[c.id]:stories[m.id][2].split('/').join(' → '))):hint;
  let ready=time?sel!==-1:site!==-1;
  let detail=msg||(time?(ready?missions[sel].date+' 선택':'아래에서 시간을 골라 봐.'):(ready?c.desc[site]:'지도에서 장소를 골라 봐.'));
  let label=atHome?('이야기 열기'):time?'시간 확인':'단서 확인';
  let id=atHome?('story:'+m.id):time?'confirm':'resolve';
- $('quest').innerHTML=art('tiger','peek')+`<div class="sheet ${atHome?'':'live'}"><div class="badge">${tag}</div><h1 class="${title.length>9?'long':''}">${title}</h1><div class="treasure">${atHome?loot(c.id,'hopping'):art(time?'glass':'compass')}</div><div class="divider"></div><p class="copy">${copy}</p>${atHome?'':`<div class="clue">${detail}</div>`}${B(id,label,'primary',atHome||ready?'':'disabled')}${atHome?'':B('hint','단서 풀이','hint')}</div>`
+ $('quest').innerHTML=art('tiger','peek')+`<div class="sheet ${atHome?'':'live'}"><div class="badge">${tag}</div><h1 class="${title.length>9?'long':''}">${title}</h1><div class="treasure">${atHome?(m.id===0?'<img class="firstAxe hopping" src="art/handaxe.webp" alt="주먹도끼">':loot(c.id,'hopping')):art(time?'glass':'compass')}</div><div class="divider"></div><p class="copy">${copy}</p>${atHome?'':`<div class="clue">${detail}</div>`}${B(id,label,'primary',atHome||ready?'':'disabled')}${atHome?'':B('hint','단서 풀이','hint')}</div>`
 }
 function paint(){game.classList.toggle('timeMode',stage==='time');hud();route();card();rail()}
 function begin(id,phase='time'){
@@ -251,7 +251,7 @@ function readResult(i){
  const tip=p.paper?coaches[orig(p).coaching[i]]:null;
  let note=p.paper?`<div class="note"><b>연결 카드 · ${tip[0]}</b><p>${tip[1]}</p><small>함께 살펴볼 시대 · ${nameOf(ch)}</small></div>${row(ext('https://five-talent.com/quiz/'+p.paper+'/explanation#q'+(i+1),'이 문항 해설 열기'),ext('https://www.historyexam.go.kr/answer/list.do','공식 정답'))}`:
  `${q.src?`<div class="source">${q.src}</div>`:''}<p>${q.stem}</p>${solution(q,v<0?-1:p.orders[i][v])}`;
- modal((i+1)+'번 · '+(right===v?'정답':v===-1?'미응답':'오답'),`<p>내 답 ${v<0?'없음':'①②③④⑤'[v]}　정답 ${'①②③④⑤'[right]}　${p.points[i]}점</p>${note}`+row(small('story:'+chapters[ch].ids[0],'그림 이야기'),small('train:'+ch,'연결 문제'),small('chapter:'+ch,'시대 탐험'),small('last','채점표'),...(miss.length>1?[small('read:'+(miss.find(n=>n>i)??miss[0]),'다음 오답')]:[])),p.title)
+ modal((i+1)+'번 · '+(right===v?'정답':v===-1?'미응답':'오답'),`<p>내 답 ${v<0?'없음':'①②③④⑤'[v]}　정답 ${'①②③④⑤'[right]}　${p.points[i]}점</p>${note}`+row(small('story:'+chapters[ch].ids[0],'그림 이야기'),small('catalog:'+ch,'이 시대 개념'),small('chapter:'+ch,'시대 탐험'),small('last','채점표'),...(miss.length>1?[small('read:'+(miss.find(n=>n>i)??miss[0]),'다음 오답')]:[])),p.title)
 }
 
 function menu(a){

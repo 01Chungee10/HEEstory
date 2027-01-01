@@ -33,3 +33,10 @@ dialog.scene{width:min(95vw,960px);max-height:95dvh;padding:20px 22px;background
 @media(max-aspect-ratio:6/5){#guidebar{left:2.5%;gap:8px}.mapTab{padding:.47em .78em}}
 @media(max-width:760px){
 dialog.scene{padding:12px;max-height:96dvh}.fold{display:flex;flex-direction:column;gap:10px}.picture{width:min(100%,40dvh)}.narr{width:100%}.narr p{font-size:1rem;line-height:1.48;min-height:0;margin:.5em 0}.scene h2{margin:0 18px 10px}.scene .kicker{font-size:.82rem;margin:3px 15px 4px}.flowStep{min-height:56px;font-size:13px}.footNav{gap:7px;margin-top:12px;padding-top:9px}.footNav .small,.actionBar .small{font-size:13px;min-height:40px}.shelves{grid-template-columns:1fr 1fr}.picture span{font-size:12px}.flow{margin:9px 0}.labTabs button{font-size:.85rem}.filter select{font-size:.9rem;padding:9px 4px}.actionBar{gap:6px}.tax{gap:10px;font-size:14px}}
+.panorama{display:grid;grid-template-columns:1.85fr repeat(6,1fr);gap:4px;align-items:stretch}
+.panorama strong{font-size:14px;text-align:left;align-self:center;line-height:1.22}
+.cell{font-size:15px;min-height:40px;border-radius:7px;background:#fff9e9;border:1px solid #c99152;letter-spacing:0}
+.cell.finished{background:#006158;color:white}.cell.underway{background:#ffdb84}
+.firstAxe{max-width:92%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 3px #7a431d70)}
+@media(max-aspect-ratio:6/5){#guidebar{top:max(9.5%,62px,14vw)}.erasGame .marker:nth-child(2){left:max(54%,var(--px))}.firstAxe{width:99%;height:100%}}
+@media(max-width:570px){.panorama{gap:3px;grid-template-columns:1.7fr repeat(6,1fr)}.panorama strong,.panorama b{font-size:12px;word-break:normal}.cell{font-size:12px;min-height:39px}}

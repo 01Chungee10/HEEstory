@@ -82,10 +82,10 @@ function catalog(ch=-1){
 function bookShelf(){
  let f=filters;
  const opts=(a,v)=>'<option value="-1">전체</option>'+a.map((n,i)=>'<option value="'+i+'" '+(v===i?'selected':'')+'>'+n+'</option>').join('');
- modal('전 범위 탐험',`<div class="actionBar">${small('collections','그림 도감')}${small('abilities','출제 유형 6가지')}${small('trophy','만점 도장')}</div>
+ modal('전 범위 탐험',`<div class="actionBar">${small('panorama','학습 지도')}${small('abilities','출제 유형 6가지')}${small('trophy','만점 도장')}</div>
  <div class="filter"><label>시대<select id="ep">${opts(chapters.map(c=>c.title),f.ch)}</select></label><label>주제<select id="cat">${opts(catNames,f.cat)}</select></label></div>
  <input id="findTerm" placeholder="인물, 사건, 지역, 유물 찾기" value="${escapeHTML(f.q)}" aria-label="개념 검색" type="search">
- <div class="filters"><label><input type="checkbox" id="unread" ${f.unread?'checked':''}> 안 읽은 것만</label> ${small('index','전체 보기')}</div><div id="resultsBox"></div>`,names[s.player]+' · 읽음 '+Object.keys(readMap()).length+' / 400　짝맞춤 '+Object.keys(mastered()).length+' / 400');
+ <div class="filters"><label><input type="checkbox" id="unread" ${f.unread?'checked':''}> 안 읽은 것만</label> ${small('collections','그림 도감')+small('index','전체 보기')}</div><div id="resultsBox"></div>`,names[s.player]+' · 읽음 '+Object.keys(readMap()).length+' / 400　짝맞춤 '+Object.keys(mastered()).length+' / 400');
  dlg.classList.add('wide');
  for(let [k,v] of [['ep','ch'],['cat','cat'],['unread','unread'],['findTerm','q']])$(k).oninput=e=>{f[v]=v==='q'?e.target.value:v==='unread'?e.target.checked:+e.target.value;f.at=0;renderShelf()};renderShelf()
 }
@@ -151,7 +151,7 @@ function extra(cmd,n){
  case 'collections':gallery();break;case 'traveler':setWho(i);gallery();break;
  case 'lab':lab(i);break;case 'toggleLab':lab(labID,i,true);break;
  case 'rename':rename();break;case 'keepnames':saveNames();break;
- case 'index':catalog();break;case 'catalog':catalog(i);break;
+ case 'panorama':panorama();break;case 'area':catalog(Math.floor(i/6));filters.cat=i%6;bookShelf();break;case 'index':catalog();break;case 'catalog':catalog(i);break;
  case 'listPage':filters.at+=i;renderShelf();dlg.scrollTop=0;break;
  case 'returnShelf':bookShelf();break;case 'learn':learn(i);break;
  case 'pair':pairs();break;case 'pickTerm':pickTerm(i);break;case 'nextPair':pairTurn();break;
@@ -160,4 +160,13 @@ function extra(cmd,n){
  case 'report':s.last[s.player]=s.book[s.player][n];results();break;
  }
 }
+
+function panorama(){
+ const table=chapters.map(c=>'<strong>'+c.title+'</strong>'+cats.map((t,j)=>{
+ let ids=idxs.filter(i=>terms[i][0]===c.id&&terms[i][1]===t),n=ids.filter(i=>readMap()[i]).length;
+ return B('area:'+(c.id*6+j),n+'/'+ids.length,'cell '+(n===ids.length?'finished':n?'underway':''),'aria-label="'+c.title+' '+catNames[j]+' '+ids.length+'개 중 '+n+'개 읽음"')
+ }).join('')).join('');
+ modal('학습 지도','<p class="muted">읽은 카드 / 전체 카드　·　칸을 누르면 해당 주제로 이동해.</p><div class="panorama"><b>시대</b>'+cats.map(t=>'<b>'+t+'</b>').join('')+table+'</div>'+row(small('index','개념 찾기'),small('collections','그림 도감'),small('abilities','출제 유형')),names[s.player]+'　·　12시대 × 6주제');dlg.classList.add('wide')
+}
+
 if(location.hash==='#baekje')baekje();else launch();
