@@ -22,9 +22,9 @@ function beep(ok=0){
 function toast(t){clearTimeout(toastTimer);$('notice').textContent=t;$('notice').classList.add('show');toastTimer=setTimeout(()=>$('notice').classList.remove('show'),2300)}
 function close(){stopReading();if(dlg.open)dlg.close()}
 function modal(title,body,tag='',x='close'){
- stopReading();dlg.classList.remove('scene','withPdf');$('notice').classList.remove('show');
- dlg.innerHTML=`${B(x,'×','close','aria-label="닫기"')}${tag?`<div class="kicker">${tag}</div>`:''}<h2 id="heading">${title}</h2>${body}`;
- dlg.classList.remove('wide');if(!dlg.open)dlg.showModal();dlg.scrollTop=0
+ stopReading();dlg.classList.remove('scene','withPdf','investigate','verdict');$('notice').classList.remove('show');
+ dlg.innerHTML=`${B(x,'×','close','aria-label="닫기"')}${tag?`<div class="kicker">${tag}</div>`:''}<h2 id="heading" tabindex="-1">${title}</h2>${body}`;
+ dlg.classList.remove('wide');if(!dlg.open)dlg.showModal();$('heading').focus?.({preventScroll:true});dlg.scrollTop=0
 }
 function nearest(x){
  let a=[...$('timeline').querySelectorAll('.year')].map(b=>{let r=b.getBoundingClientRect();return Math.abs(x-r.x-r.width/2)});return a.indexOf(Math.min(...a))
@@ -34,10 +34,13 @@ function burst(){
  for(let j=0;j<18;j++)a.innerHTML+=`<i style="--dx:${Math.round(180*Math.cos(j*2.4))}px;--dy:${Math.round(210*Math.sin(j*2.4))}px">✦</i>`;
  dlg.appendChild(a);setTimeout(()=>a.remove(),1150)
 }
-const startData=()=>({sound:true,solo:-1,done:{},earned:[],pos:0,stars:[{},{}],review:[{},{}],logs:[[],[]],active:[null,null],last:[null,null],book:[{},{}],player:0,seen:[{},{}],history:[{},{}],master:[{},{}],mistakes:[{},{}],champ:[{},{}],matches:[{},{}]});
+const startData=()=>({sound:true,solo:-1,done:{},earned:[],pos:0,stars:[{},{}],review:[{},{}],logs:[[],[]],active:[null,null],last:[null,null],book:[{},{}],player:0,seen:[{},{}],history:[{},{}],master:[{},{}],mistakes:[{},{}],champ:[{},{}],matches:[{},{}],parts:[{},{}],journals:[newJournal(),newJournal()]});
 let s=startData(),persist=true;
 try{const v=JSON.parse(localStorage.getItem(key));if(v&&v.stars&&v.logs)s={...s,...v}}catch{persist=false}
-function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{persist=false}}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(s))}
+ catch{if(persist)toast('기기 저장 공간을 확인해 줘. 이번 기록은 저장되지 않았어.');persist=false}
+}
 const shuffle=list=>{let a=[...list];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const loot=(i,cls='')=>`<i class="loot ${cls}" aria-hidden="true" style="--lx:${(i%4)*100/3}%;--ly:${Math.floor(i/4)*50}%"></i>`;
 const today=()=>Date.now(),numDone=()=>Object.keys(s.done).length,firstNew=()=>missions.findIndex(m=>!s.done[m.id]);
@@ -54,10 +57,10 @@ function hud(){
  names.map((n,i)=>B('profile:'+i,art('kid'+i)+`<span>${n}</span>`,'person '+(need===i?'target':''))).join('')+
  B('shelf',`<span class="star">★</span>${numDone()}`,'score','aria-label="별과 보물"')+
  B('sound',soundIcon(s.sound),'round',`aria-label="효과음 ${s.sound?'끄기':'켜기'}"`)+B('settings',gear,'round','aria-label="설정"');
- $('guidebar').innerHTML=B('atlas','시대 지도','mapTab')+B('index','전 범위','mapTab')+B('exams','한능검','mapTab accent');
+ $('guidebar').innerHTML=B('dossier',shelfLabel(),'mapTab caseTab')+B('atlas','시대 지도','mapTab')+B('index','전 범위','mapTab')+B('exams','한능검','mapTab accent');
 }
 function route(){
- const c=room(),pts=spotXY[c.id].map(([x,y],i)=>[i===1&&matchMedia('(max-aspect-ratio:6/5)').matches?Math.max(54,x):x,y]),seq=[...pts].sort((a,b)=>a[1]-b[1]);
+ const c=room(),pts=spotXY[c.id].map(([x,y],i)=>[i===1&&matchMedia('(max-aspect-ratio:6/5)').matches?Math.max(57,x):x,y]),seq=[...pts].sort((a,b)=>a[1]-b[1]);
  $('back').className='worldart focusMap bg'+Math.floor(c.id/4);
  $('back').style.backgroundPosition=`${c.id%2?99.6:.4}% ${c.id%4>1?99.6:.4}%`;
  const line=seq.map(([x,y])=>[x*15.85,y*9.92+20]);
@@ -69,20 +72,34 @@ function rail(){
 }
 function card(){
  const m=focusM(),c=room(),i=c.ids.indexOf(m.id),time=stage==='time',atHome=stage==='home',hint=time?m.time:"들은 단서를 떠올려 봐. 지도에서 장소를 누르면 특징이 보여.";
- let title=atHome?(m.id===c.ids[0]?c.story:m.title):m.title,tag=atHome?c.title+' · '+(c.id+1)+'/12':names[owner(time?0:1)]+' · '+(time?'시간':'장소')+' '+(i+1)+'/'+c.ids.length;
- const overview=['사냥꾼이 두고 간 도구를 찾아 떠나자. 돌에 남은 자국이 첫 단서야!','법과 풍습, 시장에 남은 흔적으로 옛 나라를 찾아봐.','왕의 비석과 철, 도읍에 남은 단서를 모아 보자.','남쪽 신라와 북쪽 발해의 흔적을 이어 보자.','새로운 왕조를 세우고 국경을 지킨 사람들을 만나자.','전쟁 속에서 경전을 새긴 사람들의 발자취를 따라가자.','왕궁에서 바다까지, 조선을 바꾼 사람들을 만나 보자.','성벽과 시장을 탐험해 백성의 생활이 어떻게 바뀌었는지 알아봐.','항구가 열리고 세계와 이어진 시대로 떠나자.','나라를 되찾으려는 사람들의 발자취를 찾아보자.','광복을 맞은 사람들은 어떤 나라를 만들고 싶었을까?','시민이 세상을 바꾼 순간들을 모아 마지막 장을 완성하자.'];
- let copy=atHome?(numDone()===50?'모든 시대를 탐험했어. 이제 한능검 모의시험에 도전해 봐!':(m.id===c.ids[0]?overview[c.id]:stories[m.id][2].split('/').join(' → '))):hint;
- let ready=time?sel!==-1:site!==-1;
- let detail=msg||(time?(ready?missions[sel].date+' 선택':'아래에서 시간을 골라 봐.'):(ready?c.desc[site]:'지도에서 장소를 골라 봐.'));
- let label=atHome?('이야기 열기'):time?'시간 확인':'단서 확인';
- let id=atHome?('story:'+m.id):time?'confirm':'resolve';
- $('quest').innerHTML=art('tiger','peek')+`<div class="sheet ${atHome?'':'live'}"><div class="badge">${tag}</div><h1 class="${title.length>9?'long':''}">${title}</h1><div class="treasure">${atHome?(m.id===0?'<img class="firstAxe hopping" src="art/handaxe.webp" alt="주먹도끼">':loot(c.id,'hopping')):art(time?'glass':'compass')}</div><div class="divider"></div><p class="copy">${copy}</p>${atHome?'':`<div class="clue">${detail}</div>`}${B(id,label,'primary',atHome||ready?'':'disabled')}${atHome?'':B('hint','단서 풀이','hint')}</div>`
+ const ready=time?sel!==-1:site!==-1;
+ const detail=msg||(time?(ready?missions[sel].date+' 선택':'아래에서 시간을 골라 봐.'):(ready?c.desc[site]:'지도에서 장소를 골라 봐.'));
+ let title=m.title,tag=names[owner(time?0:1)]+' · '+(time?'시간':'장소')+' '+(i+1)+'/'+c.ids.length;
+ let copy=hint,label=time?'시간 확인':'단서 확인',id=time?'confirm':'resolve',shown=m.id;
+ if(atHome){
+  const j=journal();
+  if(j.solved[shown]&&!j.open[shown])shown=pendingCase(c)??shown;
+  tag=c.title+' · 사건 '+(c.ids.indexOf(shown)+1)+'/'+c.ids.length;
+  title=caseNames[shown];id='case:'+shown;
+  copy=shown===0?'가죽을 자를 날이 필요해. 사냥꾼을 도와 단서 두 장을 찾아 봐!':cases[shown].scene.match(/^.*?[.!?]/)?.[0]||m.title;
+  label=j.open[shown]?'수사 이어하기':shown===m.id?'수사 시작':'다음 사건';
+  if(j.round){
+   const r=j.round;
+   id='roundResume';label='이어서 풀기';title=r.ch<0?'단서 복습':'시대 결전';
+   tag=names[s.player]+' · '+(r.ch<0?'복습':nameOf(r.ch));
+   copy=r.queue.length?'기록 '+r.queue.length+'개가 남았어. 어울리는 주인을 찾아 봐.':'마지막 단서를 찾았어. 결과를 확인해 봐!';
+  }else if(!j.open[shown]&&j.solved[shown]){
+   if(!j.badges[c.id]){id='boss:'+c.id;title='시대 결전';label='결전 시작';copy='새 단서로 기록의 주인을 찾아 인장을 받아 봐!'}
+   else {[id,label]=nextTask();title='시대 인장 획득';copy='해결한 사건 '+solvedCount()+' / 50 · 모은 인장 '+badgeCount()+' / 12'}
+  }
+ }
+ $('quest').innerHTML=art('tiger','peek')+`<div class="sheet ${atHome?'':'live'}"><div class="badge">${tag}</div><h1 class="${title.length>9?'long':''}">${title}</h1><div class="treasure">${atHome?(shown===0?'<img class="firstAxe hopping" src="art/handaxe.webp" alt="주먹도끼">':loot(c.id,'hopping')):art(time?'glass':'compass')}</div><div class="divider"></div><p class="copy">${copy}</p>${atHome?'':`<div class="clue">${detail}</div>`}${B(id,label,'primary',atHome||ready?'':'disabled')}${atHome?B('story:'+shown,'이야기 열기','storyLink'):B('hint','단서 풀이','hint')}</div>`
 }
 function paint(){game.classList.toggle('timeMode',stage==='time');hud();route();card();rail()}
 function begin(id,phase='time'){
  close();stage=phase;s.pos=id;sel=phase==='home'?id:-1;site=-1;msg='';save();paint()
 }
-function home(){begin(firstNew()<0?s.pos:firstNew(),'home')}
+function home(){begin(journal().bookmark??(firstNew()<0?s.pos:firstNew()),'home')}
 function select(id){
  if(stage==='map'){toast('지도에서 단서가 있는 곳을 골라 봐.');return}
  if(stage==='home'){begin(id,'home');story(id);return}
@@ -115,6 +132,7 @@ function ask(qid,who,kind){
 function schedule(who,id,right){
  const dict=s.review[who],r=dict[id]||{step:0};
  if(!right)dict[id]={step:0,due:0};
+ else if(r.due>today())return;
  else if(r.step>=2)delete dict[id];
  else dict[id]={step:r.step+1,due:today()+(r.step===0?1:7)*86400000}
 }
@@ -137,7 +155,7 @@ function sortGame(i){
  sortId=i;order=shuffle(chapters[i].ids);if(order[0]===chapters[i].ids[0])order.push(order.shift());steps=[];sortView()
 }
 function sortView(wrong=false){
- let c=chapters[sortId],labels=id=>c.id===1?missions[id].date:missions[id].title;
+ let c=chapters[sortId],labels=id=>c.id===1?(id===3?'고조선':missions[id].date):missions[id].title;
  modal(c.id===1?'나라와 특징 연결하기':'연표 복원하기',`<p>${c.id===1?missions[c.ids[steps.length]].title+'에 맞는 나라는?':'가장 이른 사건부터 차례로 눌러 줘.'}</p><div class="note">${steps.map(j=>missions[j].date+' · '+missions[j].title).join('<br>')||'첫 번째 칸을 채워 봐.'}</div>${wrong?'<p class="warn">다시 생각해 봐. 아래 도움말에 단서가 있어.</p>':''}<div class="opts">${order.filter(j=>!steps.includes(j)).map(j=>sub('seq:'+j,labels(j))).join('')}</div><details><summary>도움말</summary><p>${missions[c.ids[steps.length]].why}</p></details>`,c.title+' · 보물 도전')
 }
 function seq(id){
@@ -151,32 +169,32 @@ function atlas(showLoot=false){
 }
 function chapter(i){
  let c=chapters[i];
- modal(c.title,sub('lab:'+i,'체험 공방 · '+labs[i][0])+sub('catalog:'+i,'이 시대 개념 펼치기')+`<div class="poster bg${Math.floor(i/4)}" style="background-position:${i%2?99.6:.4}% ${i%4>1?99.6:.4}%"></div><p class="muted">${i===1?'여러 나라가 공존했어. 부여와 변한은 시대 순서가 아닌 비교 활동이야.':'사건을 고르면 배경과 결과를 살펴볼 수 있어.'}</p>${c.ids.map(j=>B('story:'+j,`<span>${missions[j].date}　${missions[j].title}</span>${s.done[j]?'★':''}`,'bookrow')).join('')}`+row(...(complete(c)?[B('sort:'+i,'보물 도전')]:[]),small('atlas','시대 지도'),small('train:'+i,'실력 점검')),c.story)
+ modal(c.title,sub('caseList:'+i,'시간 탐정 · '+solvedIn(c)+' / '+c.ids.length+' 해결')+sub('lab:'+i,'체험 공방 · '+labs[i][0])+sub('catalog:'+i,'이 시대 개념 펼치기')+`<div class="poster bg${Math.floor(i/4)}" style="background-position:${i%2?99.6:.4}% ${i%4>1?99.6:.4}%"></div><p class="muted">${i===1?'여러 나라가 공존했어. 부여와 변한은 시대 순서가 아닌 비교 활동이야.':'사건을 고르면 배경과 결과를 살펴볼 수 있어.'}</p>${c.ids.map(j=>B('story:'+j,`<span>${missions[j].date}　${missions[j].title}</span>${s.done[j]?'★':''}`,'bookrow')).join('')}`+row(...(complete(c)?[B('sort:'+i,'보물 도전')]:[]),small('atlas','시대 지도'),small('train:'+i,'실력 점검')),c.story)
 }
 
 function hub(){
- modal('탐험 수첩',sub('collections','그림 도감 · 나의 발자취')+sub('index','전 범위 · 개념 탐험')+sub('atlas',art('glass')+'시대 지도 · 50개 미션')+sub('shelf',loot(2)+'모은 보물 '+s.earned.length+' / 12')+sub('exams',art('diary')+'한능검 · 모의시험과 기출')+sub('classic',art('scroll')+'백제 특별편 · 사라진 왕의 편지')+row(small('profile:0',names[0]+'의 기록'),small('profile:1',names[1]+'의 기록'),small('help','놀이 방법')),'★ '+numDone()+' / 50')
+ modal('탐험 수첩',sub('lessons','큰별쌤 영상과 빈칸 도전')+sub('dossier','시간 탐정 · '+solvedCount()+' / 50 해결')+sub('collections','그림 도감 · 나의 발자취')+sub('index','전 범위 · 개념 탐험')+sub('atlas',art('glass')+'시대 지도 · 50개 미션')+sub('shelf',loot(2)+'모은 보물 '+s.earned.length+' / 12')+sub('exams',art('diary')+'한능검 · 모의시험과 기출')+sub('classic',art('scroll')+'백제 특별편 · 사라진 왕의 편지')+row(small('profile:0',names[0]+'의 기록'),small('profile:1',names[1]+'의 기록'),small('help','놀이 방법')),'★ '+numDone()+' / 50')
 }
-function setWho(i){s.player=i;save()}
+function setWho(i){s.player=i;save();paint()}
 function profile(i){
  setWho(i);let scores=s.logs[i],wrong=Object.keys(s.review[i]);
- modal(names[i]+'의 탐험 기록',art('kid'+i,'figure')+sub('traveler:'+i,names[i]+'의 그림 도감')+`<p>맞힌 창작 문항 ${Object.keys(s.stars[i]).length} / 100</p><p>오답 ${wrong.filter(id=>s.review[i][id].step===0).length}개 · 오늘 복습 ${wrong.filter(id=>s.review[i][id].due<=today()).length}개</p>`+row(B('review:'+i,'복습 수첩'),small('exams','한능검'))+(s.last[i]?sub('last','최근 시험 상세 해설'):'')+scores.slice(0,8).map(x=>`<div class="note">${x.title} · ${x.score}점<br><small>${x.day} · ${x.label}</small></div>`).join(''))
+ modal(names[i]+'의 탐험 기록',art('kid'+i,'figure')+sub('traveler:'+i,names[i]+'의 그림 도감')+sub('dossier','사건 '+solvedCount()+' / 50 · 인장 '+badgeCount()+' / 12')+`<p>맞힌 창작 문항 ${Object.keys(s.stars[i]).length} / 100</p><p>오답 ${wrong.filter(id=>s.review[i][id].step===0).length}개 · 오늘 복습 ${wrong.filter(id=>s.review[i][id].due<=today()).length}개</p>`+row(B('review:'+i,'복습 수첩'),small('exams','한능검'))+(s.last[i]?sub('last','최근 시험 상세 해설'):'')+scores.slice(0,8).map(x=>`<div class="note">${x.title} · ${x.score}점<br><small>${x.day} · ${x.label}</small></div>`).join(''))
 }
 function review(i){
  setWho(i);const w=s.review[i];let ids=Object.keys(w).sort((x,y)=>w[x].due-w[y].due);
- modal('복습 수첩','<p class="muted">틀리면 바로 다시 풀어. 맞히면 하루 뒤, 이후 7일 뒤에 다시 떠올려 봐. 미리 풀 수도 있어.</p>'+(ids.length?ids.map(id=>B('recall:'+id,`<span>${nameOf(bank[id].ch)} · ${skills[bank[id].skill]}<small>${bank[id].stem}</small></span>${!w[id].step?'오답':w[id].due<=today()?'오늘':Math.ceil((w[id].due-today())/86400000)+'일 뒤'}`,'bookrow')).join(''):'<p>복습할 창작 문제가 없어. 실력 점검에 도전해 봐!</p>')+row(small('atlas','시대 지도'),small('exams','시험 선택')),names[i]+' · '+ids.length+'문제')
+ modal('복습 수첩','<p class="muted">틀리면 바로 다시 풀어. 맞히면 하루 뒤, 이후 7일 뒤에 다시 떠올려 봐. 미리 맞혀도 다음 복습 날짜는 그대로야.</p>'+(ids.length?ids.map(id=>B('recall:'+id,`<span>${nameOf(bank[id].ch)} · ${skills[bank[id].skill]}<small>${bank[id].stem}</small></span>${!w[id].step?'오답':w[id].due<=today()?'오늘':Math.ceil((w[id].due-today())/86400000)+'일 뒤'}`,'bookrow')).join(''):'<p>복습할 창작 문제가 없어. 실력 점검에 도전해 봐!</p>')+row(small('atlas','시대 지도'),small('exams','시험 선택')),names[i]+' · '+ids.length+'문제')
 }
 function train(i){
  const a=bank.filter(q=>q.ch===i);modal(nameOf(i)+' 실력 점검',a.map(q=>B('recall:'+q.id,`<span>${q.id<50?'기본':'심화'} · ${skills[q.skill]}<small>${q.stem}</small></span>${s.stars[s.player][q.id]?'★':''}`,'bookrow')).join('')+row(small('atlas','시대 지도'),small('exams','시험 도전')),names[s.player]+' · 자유 연습')
 }
 function settings(){
- modal('탐험 설정',`<div class="actions">${['함께',names[0]+' 혼자',names[1]+' 혼자'].map((x,i)=>B('solo:'+(i-1),x,'tag '+(s.solo===i-1?'selected':''))).join('')}</div><div class="note">함께 모드에서는 한 기기를 넘겨 가며 시간과 지도를 번갈아 맡아. 그림 도감에서 개인 기록을 바꿀 수 있어. 기억의 문은 시간 담당이 풀어. 지도 진도와 보물은 공유하고, 개인별 점수와 오답은 따로 남겨.</div>`+sub('rename','탐험가 별명 바꾸기')+sub('toggle','효과음 '+(s.sound?'켜짐':'꺼짐'))+sub('help','놀이 방법과 자료 출처')+row(small('wipeAsk','진도 초기화'),B('close','계속하기'))+`<p class="muted">${persist?'이 브라우저에만 저장돼. 기기끼리 동기화되지 않아.':'브라우저의 저장 기능이 꺼져 있어. 닫으면 기록이 사라져.'}</p>`)
+ modal('탐험 설정',`<div class="actions">${['함께',names[0]+' 혼자',names[1]+' 혼자'].map((x,i)=>B('solo:'+(i-1),x,'tag '+(s.solo===i-1?'selected':''))).join('')}</div><div class="note">함께 모드에서는 한 기기를 넘겨 가며 시간과 지도를 번갈아 맡아. 사건 수첩과 그림 도감에서 개인 기록을 바꿀 수 있어. 기억의 문은 시간 담당이 풀어. 지도 진도와 보물은 공유하고, 개인별 점수와 오답은 따로 남겨.</div>`+sub('rename','탐험가 별명 바꾸기')+sub('toggle','효과음 '+(s.sound?'켜짐':'꺼짐'))+sub('help','놀이 방법과 자료 출처')+row(small('wipeAsk','진도 초기화'),B('close','계속하기'))+`<p class="muted">${persist?'이 브라우저에만 저장돼. 기기끼리 동기화되지 않아.':'브라우저의 저장 기능이 꺼져 있어. 닫으면 기록이 사라져.'}</p>`)
 }
 function help(){
- modal('시간 여행 안내',`<div class="note"><b>1. 연표</b><p>이야기 열기를 눌러 배경과 변화를 살펴봐. 미션을 시작하면 이야기와 맞는 연도를 골라. 보석을 누르거나 밀어도 돼.</p><b>2. 지도</b><p>장소 단서를 전하고 상대가 지도에서 장소를 찾아. 탐험 그림은 시대의 여러 공간을 한 화면에 모은 상상도야. 실제 위치나 국경을 표시하지 않아.</p><b>3. 기억의 문</b><p>읽은 단서를 가리고 질문에 답해. 모두 맞히면 시대마다 연표 퍼즐과 보물이 기다려.</p><b>4. 한능검</b><p>창작 문제로 공부하고 처음 보는 공식 기출을 풀어 봐. 100점은 게임의 목표야. 한 번 맞힌 점수로 실제 시험 성적을 예측할 수는 없어.</p></div>`+row(small('sources','출제 근거'),small('settings','설정'),goin))
+ modal('시간 여행 안내',`<div class="note"><b>시간 탐정</b><p>현장의 선택을 한 뒤 네 장 중 맞는 단서 두 장을 골라. 한 시대의 모든 사건을 해결하고 결전을 통과하면 인장을 받아. 수사는 지금 선택한 사람의 기록이야. 수첩에서 얼굴을 누르면 탐정이 바뀌어.</p><p>사건의 대화는 이해를 돕는 상상 장면이야. 최태성TV와 최태성 초등TV의 시대별 강의와 별채우기를 참고해 게임용으로 새로 썼어. 영상은 관련 주제를 공부하는 외부 자료야.</p><b>1. 연표</b><p>이야기 열기를 눌러 배경과 변화를 살펴봐. 미션을 시작하면 이야기와 맞는 연도를 골라. 보석을 누르거나 밀어도 돼.</p><b>2. 지도</b><p>장소 단서를 전하고 상대가 지도에서 장소를 찾아. 탐험 그림은 시대의 여러 공간을 한 화면에 모은 상상도야. 실제 위치나 국경을 표시하지 않아.</p><b>3. 기억의 문</b><p>읽은 단서를 가리고 질문에 답해. 모두 맞히면 시대마다 연표 퍼즐과 보물이 기다려.</p><b>4. 한능검</b><p>창작 문제로 공부하고 처음 보는 공식 기출을 풀어 봐. 100점은 게임의 목표야. 한 번 맞힌 점수로 실제 시험 성적을 예측할 수는 없어.</p></div>`+row(small('lessons','큰별쌤 영상'),small('sources','출제 근거'),small('settings','설정'),goin))
 }
 function sources(){
- modal('문제와 채점 기준',`<div class="note"><b>실전 시험 방식</b><p>기본 4지선다 70분, 심화 5지선다 80분이야. 각각 50문제, 1~3점 차등 배점, 총점 100점이야. 60·70·80점부터 기본 6·5·4급, 심화 3·2·1급 구간이야.</p><b>공개 기출을 살펴본 방법</b><p>기본 61·63·64·66·67·69·71·73·75·77·79회와 심화 68~81회의 공개 풀이에서 번호별 주제와 점수를 확인했어. 문화유산 유추, 인물과 정책 연결, 순서와 지역사 등을 반영했어. 기본 79회, 심화 80·81회는 별도 정답 자료와도 대조했어.</p><p>창작 기본은 탐험 문제의 보기를 섞고, 심화는 다른 자료와 다섯 보기를 써. 배점 순서는 각각 79회 기본과 80회 심화를 참고했어. 각 모의시험은 한 세트라 다시 풀 때 지문은 같아.</p><b>자기 채점</b><p>공개 기출은 원본을 별도로 보고 답을 기록해. 정답과 배점, 추천 시대를 게임에 담았어. 연결 카드는 관련 배경지식이야. 해당 문항의 구체적인 풀이는 회차 해설에서 번호로 찾아봐. 복합 문제는 복습할 시대 하나를 추천해. 정정 공지가 있으면 공식 최종 정답표가 우선이야.</p></div>${row(ext('https://www.historyexam.go.kr/pageLink.do?link=examGuideline','공식 요강'),ext('https://www.historyexam.go.kr/pageLink.do?link=examInfo','출제 방향'),ext(docsLink,'시험 자료실'),ext('https://www.historyexam.go.kr/answer/list.do','공식 정답'),ext('https://five-talent.com/','회차별 공개 해설'),ext('https://contents.history.go.kr/','우리역사넷'))}`+row(small('exams','한능검으로')),'국사편찬위원회 · 공개 자료 기준')
+ modal('문제와 채점 기준',sub('lessons','최태성TV · 주제별 복습과 빈칸 도전')+`<div class="note"><b>실전 시험 방식</b><p>기본 4지선다 70분, 심화 5지선다 80분이야. 각각 50문제, 1~3점 차등 배점, 총점 100점이야. 60·70·80점부터 기본 6·5·4급, 심화 3·2·1급 구간이야.</p><b>공개 기출을 살펴본 방법</b><p>기본 61·63·64·66·67·69·71·73·75·77·79회와 심화 68~81회의 공개 풀이에서 번호별 주제와 점수를 확인했어. 문화유산 유추, 인물과 정책 연결, 순서와 지역사 등을 반영했어. 기본 79회, 심화 80·81회는 별도 정답 자료와도 대조했어.</p><p>창작 기본은 탐험 문제의 보기를 섞고, 심화는 다른 자료와 다섯 보기를 써. 배점 순서는 각각 79회 기본과 80회 심화를 참고했어. 각 모의시험은 한 세트라 다시 풀 때 지문은 같아.</p><b>자기 채점</b><p>공개 기출은 원본을 별도로 보고 답을 기록해. 정답과 배점, 추천 시대를 게임에 담았어. 연결 카드는 관련 배경지식이야. 해당 문항의 구체적인 풀이는 회차 해설에서 번호로 찾아봐. 복합 문제는 복습할 시대 하나를 추천해. 정정 공지가 있으면 공식 최종 정답표가 우선이야.</p></div>${row(ext('https://www.historyexam.go.kr/pageLink.do?link=examGuideline','공식 요강'),ext('https://www.historyexam.go.kr/pageLink.do?link=examInfo','출제 방향'),ext(docsLink,'시험 자료실'),ext('https://www.historyexam.go.kr/answer/list.do','공식 정답'),ext('https://five-talent.com/','회차별 공개 해설'),ext('https://contents.history.go.kr/','우리역사넷'))}`+row(small('exams','한능검으로')),'국사편찬위원회 · 공개 자료 기준')
 }
 const grade=(score,lev)=>score<60?'60점 미만':(score>=80?1:score>=70?2:3)+(lev?0:3)+'급 구간';
 const gradeLine=lev=>lev?'1급 80점 · 2급 70점 · 3급 60점':'4급 80점 · 5급 70점 · 6급 60점';
@@ -190,9 +208,9 @@ function paperInfo(key){
 }
 function pastScores(){
  const book=s.book[s.player],ids=Object.keys(book).filter(k=>book[k].paper);
- modal('기출 도전 기록','<p>만점을 받은 회차 '+ids.filter(k=>evaluate(book[k]).score===100).length+' / 25</p><p class="muted">각 회차의 마지막 답안을 보관해. 틀린 번호에서 연결 카드를 읽고 해당 시대에 다시 도전해 봐.</p>'+papers.map(p=>{
+ modal('기출 도전 기록','<p>만점을 받은 회차 '+ids.filter(k=>(s.champ[s.player][k]?.best??evaluate(book[k]).score)===100).length+' / 25</p><p class="muted">각 회차의 마지막 답안을 보관해. 틀린 번호에서 연결 카드를 읽고 해당 시대에 다시 도전해 봐.</p>'+papers.map(p=>{
  const r=book[p.id],e=r&&evaluate(r);
- return B((r?'record:':'plan:')+p.id,'<span>'+paperInfo(p.id).title+'<small>'+(e?e.score+'점 · 남은 문제 '+e.miss.length+'개':'아직 도전 전')+'</small></span>'+(e?.score===100?'★':r?'채점표':'도전'),'bookrow')
+ return B((r?'record:':'plan:')+p.id,'<span>'+paperInfo(p.id).title+'<small>'+(e?e.score+'점 · 남은 구출 '+(s.mistakes[s.player][p.id]?.length??e.miss.length)+'개':'아직 도전 전')+'</small></span>'+((s.champ[s.player][p.id]?.best??e?.score)===100?'★':r?'채점표':'도전'),'bookrow')
  }).join('')+row(small('past','회차 선택')),names[s.player]);
 }
 function past(){
@@ -244,20 +262,21 @@ function finishExam(){
 }
 function results(){
  const p=last();if(!p)return profile(s.player);const {score,miss,counts,label}=evaluate(p);liveView='results';
- modal(score+'점 · '+label,`<p>${50-miss.length}개 정답 · 오답과 미응답 ${miss.length}개</p>${score===100?'<p>이번 세트는 만점이야! 다음에는 다른 회차에 도전해 봐.</p>':''}<div class="note">${Object.keys(counts).map(i=>B('train:'+i,nameOf(i)+' '+counts[i].join('/'),'eraScore')).join('')}</div>${row(...(miss.length?[B('repair','오답 구출 · '+miss.length+'개'),small('read:'+miss[0],'해설')]:[]),small('plan:'+(p.paper||(p.level?'deep':'basic')),'새 시험'),small('trophy','만점 도장'),small('exams','시험 선택'))}<p class="muted">번호를 누르면 정답과 복습할 내용을 볼 수 있어. 초록은 정답, 살구색은 오답과 미응답이야.</p>${testGrid(p,true)}`,names[s.player]+' · '+p.title);dlg.classList.add('wide')
+ const pending=s.mistakes[s.player][examKey(p)]??=miss.slice();
+ modal(score+'점 · '+label,`<p>${50-miss.length}개 정답 · 오답과 미응답 ${miss.length}개</p>${score===100?'<p>이번 세트는 만점이야! 다음에는 다른 회차에 도전해 봐.</p>':''}<div class="note">${Object.keys(counts).map(i=>B('train:'+i,nameOf(i)+' '+counts[i].join('/'),'eraScore')).join('')}</div>${row(...(miss.length?[...(pending.length?[B('repair','오답 구출 · '+pending.length+'개')]:['<strong class="seal">오답 구출 완료</strong>']),small('read:'+(pending[0]??miss[0]),'해설')]:[]),small('plan:'+(p.paper||(p.level?'deep':'basic')),'새 시험'),small('trophy','만점 도장'),small('exams','시험 선택'))}<p class="muted">번호를 누르면 정답과 복습할 내용을 볼 수 있어. 초록은 정답, 살구색은 오답과 미응답이야.</p>${testGrid(p,true)}`,names[s.player]+' · '+p.title);dlg.classList.add('wide')
 }
 function readResult(i){
  const p=last(),right=correct(p,i),v=p.answers[i];let q=getQ(p,i),ch=idx(p,i);let miss=evaluate(p).miss;
  const tip=p.paper?coaches[orig(p).coaching[i]]:null;
  let note=p.paper?`<div class="note"><b>연결 카드 · ${tip[0]}</b><p>${tip[1]}</p><small>함께 살펴볼 시대 · ${nameOf(ch)}</small></div>${row(ext('https://five-talent.com/quiz/'+p.paper+'/explanation#q'+(i+1),'이 문항 해설 열기'),ext('https://www.historyexam.go.kr/answer/list.do','공식 정답'))}`:
  `${q.src?`<div class="source">${q.src}</div>`:''}<p>${q.stem}</p>${solution(q,v<0?-1:p.orders[i][v])}`;
- modal((i+1)+'번 · '+(right===v?'정답':v===-1?'미응답':'오답'),`<p>내 답 ${v<0?'없음':'①②③④⑤'[v]}　정답 ${'①②③④⑤'[right]}　${p.points[i]}점</p>${note}`+row(small('story:'+chapters[ch].ids[0],'그림 이야기'),small('catalog:'+ch,'이 시대 개념'),small('chapter:'+ch,'시대 탐험'),small('last','채점표'),...(miss.length>1?[small('read:'+(miss.find(n=>n>i)??miss[0]),'다음 오답')]:[])),p.title)
+ modal((i+1)+'번 · '+(right===v?'정답':v===-1?'미응답':'오답'),`<p>내 답 ${v<0?'없음':'①②③④⑤'[v]}　정답 ${'①②③④⑤'[right]}　${p.points[i]}점</p>${note}`+paperLesson(p,i)+row(small('caseList:'+ch,'시간 탐정'),small('story:'+chapters[ch].ids[0],'그림 이야기'),small('catalog:'+ch,'이 시대 개념'),small('chapter:'+ch,'시대 탐험'),small('last','채점표'),...(miss.length>1?[small('read:'+(miss.find(n=>n>i)??miss[0]),'다음 오답')]:[])),p.title)
 }
 
 function menu(a){
  const [cmd,n]=a.split(':'),i=+n,p=active();
  if(p&&p.end<=today()&&['jump','flag','mark','submit','finishTest'].includes(cmd))return finishExam();
- if(!['sound','toggle','answer','listen'].includes(cmd))beep();
+ if(!['sound','toggle','answer','listen','match','checkTiles','act','pickTerm','fix'].includes(cmd))beep();
  switch(cmd){
  case 'close':case 'pause':close();break;
  case 'home':home();break;
@@ -324,7 +343,8 @@ function launch(){
  $('timeline').addEventListener('pointercancel',()=>{drag=null;rail()});
  document.addEventListener('keydown',e=>{if(dlg.open||stage!=='time'||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();let ids=room().ids;select(ids[Math.max(0,Math.min(ids.length-1,ids.indexOf(sel)+(e.key==='ArrowLeft'?-1:1)))])});
  dlg.addEventListener('cancel',e=>{e.preventDefault();menu(dlg.querySelector('.close').dataset.go)});
- if(!persist)toast('이 환경은 기록이 저장되지 않아.');begin(s.pos,'home');timer=setInterval(tick,1000);
+ window.addEventListener?.('resize',()=>{route()});
+ if(!persist)toast('이 환경은 기록이 저장되지 않아.');begin(journal().bookmark??s.pos,'home');timer=setInterval(tick,1000);
 }
 
 

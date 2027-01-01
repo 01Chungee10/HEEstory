@@ -24,14 +24,16 @@ let page=0,part=0;
 function story(id,j=0){
  if(id>=50)return gallery();let m=missions[id],c=chapters[m.ch];page=id;part=j;
  if(s.pos!==id||stage!=='home')begin(id,'home');
- let [pre,verb,path,post]=stories[id],steps=path.split('/'),seen=s.seen[s.player],fresh=j===2&&!seen[id];
- if(j===2){seen[id]=true;save()}
+ let [pre,verb,path,post]=stories[id],steps=path.split('/'),seen=s.seen[s.player],parts=s.parts[s.player];
+ parts[id]=(parts[id]||0)|(1<<j);
+ const fresh=parts[id]===7&&!seen[id];if(fresh)seen[id]=true;save();
  let view=frame(c.id),caption=cap[c.id]+' · 시대 상상화';
  if(id<2){view='<img class="objectPic" src="art/'+(id?'comb-pot':'handaxe')+'.webp" alt="'+(id?'빗살무늬 토기':'주먹도끼')+'">';caption=id?'빗살무늬 토기 · 복원 그림':'주먹도끼 · 복원 그림'}
  if(j===1&&id>=2){view='<div class="landPic bg'+Math.floor(c.id/4)+'" style="background-position:'+(c.id%2?100:0)+'% '+(c.id%4>1?100:0)+'%"></div>';caption=c.desc[m.place]+' · 탐험 그림'}
- let next=j<2?B('part:'+(j+1),j===0?verb+'  ›':'그 뒤의 이야기  ›'):B('story:'+(id+1),id===49?'도감 펼치기':'다음 이야기  ›');
+ const missing=steps.findIndex((_,i)=>!(parts[id]&(1<<i)));
+ let next=j===2&&missing!==-1?B('part:'+missing,'빠진 장면 보기'):j<2?B('part:'+(j+1),j===0?verb+'  ›':'그 뒤의 이야기  ›'):B('story:'+(id+1),id===49?'도감 펼치기':'다음 이야기  ›');
  let strip=steps.map((t,k)=>B('part:'+k,'<b>'+(k+1)+'</b>'+t,'flowStep '+(j===k?'now':''),'aria-pressed="'+(j===k)+'"')).join('<em>›</em>');
- modal(m.title,`<section class="fold"><div class="picture">${view}<span>${caption}</span></div><div class="narr"><div class="lineHead"><strong>${tags[j]}</strong>${window.speechSynthesis?B('listen','들어 보기','voice','id="voice"'):''}</div><p id="narration">${[pre,m.why,post][j]}</p><div class="flow">${strip}</div>${j===2?'<small class="seal">✦ '+names[s.player]+'의 이야기 도장 · '+Object.keys(seen).length+' / 50</small>':''}<div class="turns">${next}</div></div></section><div class="footNav">${id?small('story:'+(id-1),'‹ 이전 이야기'):''}${small('lab:'+c.id,'손으로 체험')}${small('chapter:'+c.id,'시대 목차')}${small('visit:'+id,'미션 도전')}${goin}</div>`,c.title+'　·　'+m.date+'　·　'+(id+1)+' / 50');
+ modal(m.title,`<section class="fold"><div class="picture">${view}<span>${caption}</span></div><div class="narr"><div class="lineHead"><strong>${tags[j]}</strong>${window.speechSynthesis?B('listen','들어 보기','voice','id="voice"'):''}</div><p id="narration">${[pre,m.why,post][j]}</p><div class="flow">${strip}</div>${seen[id]?'<small class="seal">✦ '+names[s.player]+'의 이야기 도장 · '+Object.keys(seen).length+' / 50</small>':'<small class="seal">세 장면을 모두 열면 도장을 받아 · '+steps.filter((_,i)=>parts[id]&(1<<i)).length+' / 3</small>'}<div class="turns">${next}</div></div></section><div class="footNav">${small('case:'+id,'사건 수사')}${id?small('story:'+(id-1),'‹ 이전 이야기'):''}${small('lab:'+c.id,'손으로 체험')}${small('chapter:'+c.id,'시대 목차')}${small('visit:'+id,'미션 도전')}${goin}</div>${j===2?lesson(id):''}`,c.title+'　·　'+m.date+'　·　'+(id+1)+' / 50');
  dlg.classList.add('scene');if(fresh)burst()
 }
 function spot(i){
@@ -142,7 +144,7 @@ function fixAnswer(v){
  if(!p.paper)schedule(s.player,getQ(p,i).id,ok);save();beep(ok?1:-1);
  let tip=p.paper?coaches[orig(p).coaching[i]]:null;
  modal(ok?'구출 성공!':'단서를 한 번 더 살펴봐',p.paper?'<div class="note">정답 '+(correct(p,i)+1)+'번 · '+tip[0]+'<p>'+tip[1]+'</p></div>'+ext('https://five-talent.com/quiz/'+p.paper+'/explanation#q'+(i+1),'문항별 해설'):solution(getQ(p,i),v),p.title+' · '+(i+1)+'번','last');
- dlg.insertAdjacentHTML('beforeend',row(B('repair',miss.length?'계속하기':'구출 결과'),small('catalog:'+ch,'시대 개념'),small('last','성적표')));if(ok)burst()
+ dlg.insertAdjacentHTML('beforeend',row(B('repair',miss.length?'계속하기':'구출 결과'),small('catalog:'+ch,'시대 개념'),small('last','성적표'))+paperLesson(p,i));if(ok)burst()
 }
 function extra(cmd,n){
  let i=+n;
@@ -157,6 +159,7 @@ function extra(cmd,n){
  case 'pair':pairs();break;case 'pickTerm':pickTerm(i);break;case 'nextPair':pairTurn();break;
  case 'ability':abilities(i);break;case 'abilities':abilities();break;
  case 'trophy':trophy();break;case 'repair':fixStart();break;case 'fix':fixAnswer(i);break;
+ default:detect(cmd,i);break;
  case 'report':s.last[s.player]=s.book[s.player][n];results();break;
  }
 }
