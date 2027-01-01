@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#146a69"><title>HEEstory · 한국사 시간 탐험대</title>
+<link rel="preload" as="image" href="art/bg0.webp"><link rel="preload" as="image" href="art/items.webp">
+<link rel="stylesheet" href="game.css"><link rel="stylesheet" href="field.css"></head>
+<body>
+<main id="game" aria-label="한국사 시간 탐험대">
+  <div id="world">
+    <div id="back" class="worldart"></div>
+    <svg id="route" class="path" viewBox="0 0 1585 992" preserveAspectRatio="none" aria-hidden="true"><path d="M1173 255 Q1068 232 994 349 M850 473 Q755 482 718 566"/></svg>
+    <div id="pins"></div><div id="dust" aria-hidden="true"></div>
+  </div>
+  <header id="hud"></header>
+  <section id="quest" aria-live="polite"></section>
+  <button id="guide" data-go="help" aria-label="탐험 안내" title="탐험 안내"></button>
+  <nav id="timeline" aria-label="시간 연표"></nav>
+<div id="guidebar"></div></main>
+<dialog id="overlay" aria-labelledby="heading"></dialog>
+<div id="notice" role="status"></div>
+<script src="age.js"></script><script src="deep.js"></script><script src="papers.js"></script><script src="classic.js"></script><script src="stories.js"></script><script src="journey.js"></script><script src="terms.js"></script><script src="field.js"></script></body></html>
