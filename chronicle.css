@@ -1,0 +1,109 @@
+/* 시대별 연표는 지도, 수첩과 같은 종이 및 청록색 잉크를 쓴다. */
+#overlay.ct{width:min(95vw,620px);max-height:94dvh;padding:20px 24px 25px;border:5px solid #7c431b;scrollbar-width:thin;overflow-wrap:anywhere;user-select:text;scrollbar-color:#ad7339 #fae8bf}
+#overlay.ctWide{width:min(96vw,760px)}
+.ct h2{margin:2px 7px 12px;font-size:clamp(21px,4.6vw,28px)}
+.ct .kicker{font-size:.88rem;white-space:normal;max-width:calc(100% - 55px)}
+.ct .close{background:#ffedbe;border-radius:50%;font-size:26px;top:5px;right:5px}
+.ct .primary{font-size:1.06rem;min-width:min(52%,240px);padding:.59em 1.16em .7em}
+.ct .small{font-size:.94rem;padding:.42em .77em}
+.ct p{line-height:1.55;letter-spacing:-.028em;font-family:'Apple SD Gothic Neo','Malgun Gothic',Hee,sans-serif}
+.ct button,.ct input,.ct select{min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+.ct button:focus-visible,.ct select:focus-visible,.ct input:focus-visible{outline:3px solid #0683a2;outline-offset:1px}
+.ct .ctTip{font-size:.93rem;color:#694321;margin:12px auto;max-width:54ch}
+.ctTabs,.ctSteps{display:flex;gap:4px;padding:4px;border-radius:15px;background:#e9ce99;box-shadow:inset 0 2px 3px #9f5a3440}
+.ctTabs{position:sticky;top:-20px;z-index:2}
+.ctTabs button,.ctSteps b{flex:1;min-height:42px;display:grid;place-items:center;font-size:.98rem;border-radius:11px}
+.ctTab[aria-pressed=true],.ctSteps b.now{background:linear-gradient(#11806e,#00584e);color:#fffbdf;box-shadow:0 2px 0 #70410d}
+.ctSteps b.past{background:#f9fbdb;color:#176358}
+.ctSwitch,#ctSearch,.ctProgress,.ctRef,.ctPeople,.ctPerson,.ctPeers{display:flex;align-items:center;gap:9px;justify-content:center}
+.ctSwitch,#ctSearch{margin:12px 0}
+.ctSwitch .small{font:700 26px/1 Hee,sans-serif;width:46px;padding:0}
+.ctSwitch button:disabled{opacity:.38}
+.ct select,.ct input{border:2px solid #bb844b;background:#fffdf2;color:var(--ink);border-radius:12px;font:700 1rem/1.4 Hee,'Apple SD Gothic Neo',sans-serif;height:44px;padding:0 .7rem;flex:1}
+.ct select{cursor:pointer;text-align:center;text-align-last:center}
+.ctHero{background:#164f47;display:grid;grid-template-columns:37% 1fr;border:2px solid #874716;overflow:hidden;box-shadow:0 2px 0 #9c6038;border-radius:17px;color:#fff8de;text-align:left;align-items:stretch}
+.ctHero .painting{width:100%;min-height:100%;border-radius:0;aspect-ratio:auto;background-size:auto max(100%,23vw);background-size:auto max(202%,min(34vw,360px))}
+.ctIntro{align-self:center;padding:16px}
+.ctIntro strong{display:block;color:#ffe39b;font-size:1.19rem;line-height:1.3}
+.ctIntro p{margin:6px 0 10px;font-size:.93rem}
+.ctIntro .primary{width:auto;padding:.48em 1.18em .61em}
+.ctProgress{justify-content:space-between;margin:16px 0 4px;font-size:.96rem;color:#633011}
+.ct progress{min-width:35px;flex:1;appearance:none;border:none;background:#e6cf9d;border-radius:10px;height:10px;overflow:hidden;accent-color:#14776b}
+.ct progress::-webkit-progress-bar{background:#e6cf9d}
+.ct progress::-webkit-progress-value{background:#14776b;border-radius:10px}
+.ctList{margin:0 auto 12px}
+.ctLine,.ctUnit{display:grid;text-align:left;align-items:center;width:100%;gap:10px;min-height:53px;border-bottom:1px solid #dfbf8a}
+.ctLine{grid-template-columns:6.4em 1fr auto;border-radius:8px;padding:0 10px}
+.ctLine:hover,.ctLine.current{background:#fffff3}
+.ctLine span{font-size:.9rem;color:#744119;position:relative;display:grid;align-items:center;justify-items:end;border-right:3px solid #c98a46;padding-right:19px;height:100%}
+.ctLine span:after{position:absolute;right:-8px;content:'';width:9px;height:9px;border:2px solid #8e501c;background:#ffda80;border-radius:50%;box-shadow:0 0 0 3px #fff4d4}
+.ctLine.solved span:after{background:#0b846d;border-color:#146055}
+.ctLine.current span:after{background:#f26e13;box-shadow:0 0 0 3px #ffe6a7,0 0 0 4px #bb631b}
+.ctLine b{padding:9px 0 9px 6px;line-height:1.35}
+.ctLine em,.ctUnit small{font-size:.82rem;color:#73603b;font-style:normal}
+.ctLine.solved em,.ctUnit span{color:var(--mint)}
+.ctLine small{display:block;color:#845433;font-size:.8rem;margin-top:.2em}
+.ctPeople{margin:17px auto 0}
+.ctPerson{border:2px solid transparent;border-radius:28px;padding:2px 15px 2px 5px}
+.ctPerson[aria-pressed=true]{background:#fff9db;border-color:var(--mint)}
+.ctPerson i{width:43px;height:43px}
+.ctUnits{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.ctUnit{grid-template-columns:2.5em 1fr auto;gap:4px}
+.ctUnit:hover,.ctGrid:hover{background:#fffdf2}
+.ctPanel,.ctClue,.ctFeedback,.ctOrder{margin:14px 0;border:1px solid #d2a369;border-radius:15px;text-align:left;background:#fffcef;padding:14px 16px}
+.ctPanel p,.ctFeedback p{font-size:1rem;margin:4px 0 10px}
+.ctPanel p:last-child,.ctFeedback p:last-child{margin-bottom:0}
+.ctPanel b,.ctPanel strong,.ctClue small{color:var(--mint)}
+.ctPanel summary{cursor:pointer;padding:5px 0}
+.ct .ctPanel .ext{display:inline-flex;min-height:40px;align-items:center;margin:3px 0;font-size:.92rem}
+.ctGrid{display:grid;width:100%;grid-template-columns:1fr 13% 13% 23%;align-items:center;padding:8px;min-height:47px;border-bottom:1px solid #d6ac74}
+.ctGrid b:first-child{text-align:left}
+.ctGrid.ctHeading{background:#076458;color:white;border-radius:12px 12px 0 0;min-height:40px}
+.ctPlot{display:flex;align-items:end;height:28px;justify-content:center;gap:3px}
+.ctPlot i{width:13%;background:#076458;border-radius:3px 3px 0 0}
+.ctBar{display:flex;align-items:center;gap:8px;margin:8px auto;width:95%;max-width:440px}
+.ctBar b{width:5em;text-align:right}.ctBar span{width:2em}
+.ctClue{display:flex;align-items:center;gap:14px;padding:19px 15px;border-left:6px solid #037766}
+.ctClue .loot{flex:0 0 62px;width:62px;height:62px}
+.ctClue p{margin:2px 0 0;font-size:1.1rem}
+.ctFeedback{background:#ffe6d1;border-color:#b75c2a;color:#7a2b0a}
+.ctOption{display:flex;gap:10px;align-items:center;width:100%;min-height:51px;margin:10px auto;padding:12px 14px;text-align:left;font-size:1.05rem;line-height:1.46;border:2px solid #b37436;border-radius:16px;background:linear-gradient(#fffdf5,#ffedc0);box-shadow:0 2px 0 #905320}
+.ctOption:hover{background:#ffffed}
+.ctOption:disabled{opacity:.56;text-decoration:line-through}
+.ctOption i,.ctSort b{flex:0 0 28px;display:grid;place-items:center;color:white;font-style:normal;border-radius:50%;height:28px;background:#086858}
+.ctSort>div,.ctOrder>div{border:1px dashed #cc9957;display:flex;align-items:center;gap:10px;min-height:42px;padding:7px 11px;text-align:left;color:#805121;border-radius:10px;margin:5px auto}
+.ctSort .fixed,.ctOrder .ctHere,.ctVerdict{background:#dbf3dd;color:#074f45;border:1px solid #388268}
+.ctSort:not(.fixed) b{background:#805121}
+.ctOrder>div{border:none}.ctOrder b{min-width:5em}
+.ctVerdict{border-radius:13px;padding:10px}
+.ctPeers{flex-wrap:wrap;font-size:.93rem}
+.ctRef{justify-content:space-between;flex-wrap:wrap;gap:3px;margin:.32em auto}
+.ctRef span{font-size:.85rem;color:#65431a}
+.ctRefs details{border-top:1px solid #d9bc81;padding:.5em 0}
+@media(max-width:630px){
+ #overlay.ct{padding:16px 12px 20px;border-width:4px;border-radius:22px}
+ .ctTabs{top:-16px}.ctTabs button,.ctSteps b{font-size:.88rem}
+ .ctHero{grid-template-columns:30% 1fr}
+ .ctHero .painting{background-size:auto 202%}
+ .ctIntro{padding:12px}.ctIntro strong{font-size:1.06rem}.ctIntro p{font-size:.88rem}
+ .ctIntro .primary{font-size:.97rem}
+ .ctLine{grid-template-columns:5em 1fr auto;padding:0 5px;gap:7px}
+ .ctLine span{padding-right:12px;font-size:.84rem}
+ .ctGrid,.ctSwitch select{font-size:.92rem}
+ .ctGrid{padding:6px 3px;min-height:50px}
+ .ctUnits{display:block}
+ .ctClue{gap:8px;padding:11px}.ctClue p,.ctOption{font-size:1rem}
+ .ctClue .loot{width:44px;height:44px;flex:0 0 44px}
+ .ctOption{padding:10px}.ctPanel{padding:12px}
+ .ct .kicker{font-size:.82rem}.ct .ctTip{font-size:.89rem}
+}
+@media(max-width:365px){
+ .ctIntro p{display:none}.ctIntro strong{margin-bottom:10px}
+ .ctSwitch{gap:4px}.ctSwitch .small{width:36px}.ctSwitch select{padding:0 2px}
+ .ctClue .loot{display:none}.ctGrid{font-size:.8rem}
+}
+.ctFilters{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:10px auto}
+.ctFilters [aria-pressed=true]{background:#0c6655;color:#fffbe0}
+.ctTabs button{font-size:clamp(.81rem,3.45vw,.98rem)}
+.ctSort .fixed b{background:#086858}
+@media(max-width:365px){.ctTabs{gap:1px}.ctTabs button{font-size:.76rem}.ctFilters button.small{font-size:.8rem;padding:4px 6px}}

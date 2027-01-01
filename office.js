@@ -71,7 +71,7 @@ const office=(()=>{
    B(r?'oxResume':'oxStart',r?'수사 이어하기':'현장으로 출발')+'</div></section>'+
    '<div class="oxCounts">'+B('oxUnits','<b>'+done+' / 40</b>수사 주제','oxCount')+B('oxReview','<b>'+(resume?'이어서':pending+'개')+'</b>'+(apply?'새 자료 도전':'기억 점검'),'oxCount')+B('oxStats','<b>'+Object.keys(d.book).length+' / 440</b>만난 학습 항목','oxCount')+'</div>'+
    '<p class="muted">현장을 조사하고 다섯 시대의 기록을 되찾아 줘. 번호를 알면 같은 사건을 다시 열 수 있어.</p>'+
-   row(small('oxRandom','무작위 사건'),small('dossier',dueIds().length?'이야기 복습 '+dueIds().length+'개':'이야기 수사 50편'),small('exams','한능검')),'5,000억 가지 사건 조합 · '+names[s.player])
+   row(small('ctHome','사건 연표'),small('oxRandom','무작위 조합'),small('dossier',dueIds().length?'이야기 복습 '+dueIds().length+'개':'이야기 수사 50편'),small('exams','한능검')),'조합 연습 · 40개 현장 · '+names[s.player])
  }
  function links(u){
   const m=inquiries[u];
@@ -112,7 +112,7 @@ const office=(()=>{
    '<label class="oxLabel" for="caseNumber">1부터 500,000,000,000까지 입력해 줘.</label><div class="oxInput"><input id="caseNumber" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="예) 500000000000">'+B('oxGo','열기')+'</div>'+
    (error?'<p class="warn" role="alert">'+error+'</p>':'')+
    row(small('oxRandom','새 번호 뽑기'))+
-   '<details class="watch"><summary>5,000억 가지는 어떻게 만들었을까?</summary><p>40개 현장 중 하나와 도감 400개념을 활용해. 현장 단원 기록 한 장에 서로 다른 네 단원의 기록을 한 장씩 더해. 같은 현장의 같은 다섯 장은 한 번만 세어.</p><p>가능한 '+fmt(trails.capacity)+'가지 중 5,000억 조합에 번호를 붙였어. 한 사건에서 보기를 섞거나 다시 푸는 건 같은 사건이야.</p></details>'+
+   '<details class="watch"><summary>조합 번호는 어떻게 정할까?</summary><p>40개 현장 중 하나와 도감 400개념을 활용해. 현장 단원 기록 한 장에 서로 다른 네 단원의 기록을 한 장씩 더해. 같은 현장의 같은 다섯 장은 한 번만 세어.</p><p>조합 번호는 같은 연습을 다시 여는 데 쓰여. 연표의 역사 사건 수에는 포함되지 않아.</p></details>'+
    (active.length?'<h3>이어서 수사하기</h3>'+active.map(r=>line(r,'이어서')).join(''):'')+
    (d.history.length?'<h3>최근 해결한 사건</h3>'+d.history.map(r=>line(r,'다시')).join(''):''),
    '시간 수사국 · '+names[s.player]);
