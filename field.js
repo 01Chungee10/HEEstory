@@ -172,4 +172,4 @@ function panorama(){
  modal('학습 지도','<p class="muted">읽은 카드 / 전체 카드　·　칸을 누르면 해당 주제로 이동해.</p><div class="panorama"><b>시대</b>'+cats.map(t=>'<b>'+t+'</b>').join('')+table+'</div>'+row(small('index','개념 찾기'),small('collections','그림 도감'),small('abilities','출제 유형')),names[s.player]+'　·　12시대 × 6주제');dlg.classList.add('wide')
 }
 
-if(location.hash==='#baekje')baekje();else launch();
+if(location.hash==='#baekje')baekje();else{launch();office.routeHash();window.addEventListener?.('hashchange',office.routeHash)}

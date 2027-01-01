@@ -1,0 +1,149 @@
+/* 시간 수사국은 지도와 동일한 나무 액자와 종이 수첩을 사용한다. */
+#overlay.office{width:min(95vw,760px);max-height:96dvh;padding:19px 24px 16px;scrollbar-width:thin;overflow-wrap:anywhere}
+.office .oxPanel,.office .oxHero,.office .oxQuote,.office .oxPrompt,.office .oxResult,.office .oxWin{background:#fffaf0;box-shadow:0 2px 0 #a8622e33,inset 0 0 0 1px #d9af74;border-radius:17px;padding:16px}
+.office h2{margin:4px 18px 14px;font-size:clamp(1.32rem,4.6vw,1.83rem)}
+.office h3{color:#623013;margin:9px 0}
+.office .oxTabs,.oxPair,.oxNav,.oxInput,.oxModes,.oxSteps,.oxCabinet,.oxGrid,.oxMetrics,.oxCounts,.oxGauges{display:flex;justify-content:center;align-items:stretch;gap:8px}
+.oxTabs{margin:0 auto 15px}
+.oxTabs .tag{padding:6px 4px;border-radius:14px}
+.office .kids{max-width:315px;gap:10px;margin:10px auto 15px}
+.office .kids .tag{padding:0 6px;display:flex;justify-content:center;align-items:center;gap:6px}
+.office .kids i{width:42px}
+.oxHero,.oxField,.oxEras,.oxList{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:15px}
+.oxHero{text-align:left;margin:0 auto 14px}
+.oxHero b,.oxPanel b,.oxResult b,.oxWin b,.oxQuote b{color:#00665b}
+.office .oxHero h3{font-size:1.39rem;line-height:1.28;margin:6px 0}
+.office .oxHero p,.office .oxWin p{font-size:1rem;margin:6px 0 12px;line-height:1.5}
+.office .oxHero .primary{font-size:1.06rem;min-height:48px}
+.oxArt{position:relative;border-radius:15px;overflow:hidden;box-shadow:0 0 0 2px #92521d,0 3px 6px #3e260a4a}
+.oxArt small{position:absolute;bottom:0;left:0;padding:15px 4px 6px;background:linear-gradient(transparent,#261504d9);color:white;width:100%;text-align:center;font-size:13px}
+.oxCount,.oxMetrics>div{flex:1;padding:10px 4px;border-radius:14px;background:#00625a;color:#fff8da;font-size:15px;box-shadow:inset 0 0 0 2px #135249,0 2px 0 #683511}
+.oxCount b,.oxMetrics strong{display:block;color:#ffe296;font-size:1.29rem}
+.oxCount:nth-child(2){background:#87441f;box-shadow:inset 0 0 0 2px #763514,0 2px 0 #683511}
+.oxMetrics>div{padding:14px 3px}.oxMetrics strong{font-size:1.7rem;margin:4px auto}
+.oxMetrics small{font-size:.93rem}
+.oxModes,.oxGrid,.oxCabinet,.oxPair,.oxNav{flex-wrap:wrap}
+.oxModes{gap:6px}
+.oxModes button.small{min-height:39px;padding:5px 11px;border-radius:10px}
+.oxList,.oxEras{margin-top:16px;gap:8px;align-items:stretch}
+.oxRow,.oxEra{display:flex;align-items:center;padding:11px 12px;text-align:left;gap:10px;border-radius:14px;border:1px solid #d6a967;background:#fffaf0;box-shadow:0 2px 1px #b6713536;width:100%}
+.oxEra{display:block}
+.oxEra div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.oxEra progress{width:100%;accent-color:#00645a;height:12px}
+.oxRow b{border-radius:12px;background:#ffe4ab;padding:7px;color:#77451e;min-width:2.4em;text-align:center}
+.oxRow em,.oxRow small,.oxEra small{display:block;color:#80502c;font-size:14px;margin-top:3px}
+.oxRow span{flex:1}
+.oxRow em{font-style:normal;color:#006257;font-size:1.25rem}
+.oxCode{margin:7px 0}.oxCode em{font-size:1rem}
+.oxLabel{display:block;margin:22px 0 11px}
+.oxInput input,.oxUrl{border:2px solid #a86627;background:#fffdf4;min-width:0;flex:1;text-align:center;font:700 1.1rem/1.4 Hee,sans-serif;color:var(--ink);border-radius:13px;padding:7px}
+.oxInput{max-width:474px;margin:auto}
+.oxUrl{display:block;width:100%;margin-top:12px}
+.office .oxInput .primary{min-width:90px}
+.oxNav{border-top:1px solid #d4ab71;margin:15px 0 0;padding:12px 0 0}
+.oxSteps{margin-bottom:15px;gap:5px}
+.oxSteps span{flex:1;border-radius:9px;background:#e9d9b7;color:#75522f;padding:6px 1px;font-size:14px}
+.oxSteps .now{background:#026359;color:#fff7d9}
+.oxSteps .done{background:#c5e4c7;color:#005343}
+.oxSteps .done:before{content:'✓ '}
+.oxField{grid-template-columns:.87fr 1.13fr;gap:20px}
+.oxField>section{min-width:0}
+.office .oxField>section:first-child p{font-size:1.13rem;text-align:left;line-height:1.56;margin:14px 0 0}
+.office .oxField>section:first-child button{margin:3px auto}
+.oxPanel .actions{margin:11px 0 1px}
+.office .oxPanel .primary{font-size:1.02rem;min-width:44%;padding:8px 13px;min-height:46px}
+.oxPanel .small{padding:6px 9px}
+.oxPick{border:2px solid #b68140;box-shadow:0 2px 0 #89552a;background:var(--ivory);border-radius:12px;min-height:48px;padding:9px 12px;line-height:1.33;flex:1 0 38%;overflow-wrap:anywhere;max-width:100%}
+.oxPair .oxPick{flex:1 0 37%}
+.oxPick.oxOn{background:#00655b;color:#fff6d7;border-color:#054d43}
+.oxPick:disabled{opacity:.66;box-shadow:none}
+.oxPick small{display:block;color:#87441f}
+.oxStore,.oxHouse,.oxTypes,.oxRelations>div,.oxWin{display:flex;align-items:center;justify-content:center;gap:10px}
+.oxStore{color:#00655b;margin:2px 0 12px}
+.oxStore>div{display:grid;grid-template-columns:repeat(6,16px);gap:4px}
+.oxStore i{background:#ffc43b;box-shadow:inset 0 0 0 1px #b8680c;transform:rotate(-15deg);border-radius:70% 15%;height:12px}
+.oxStore .out{background:#f2e7d3;box-shadow:inset 0 0 0 1px #e3c599}
+.oxHouse{border-top:1px dashed #dcba85;padding:9px 0}
+.oxHouse span{text-align:left;flex:1;color:#00655b}
+.oxHouse span small{display:block;color:#74411c}
+.oxHouse strong{min-width:28px;font-size:1.14rem}
+.office .oxHouse .small{font:700 22px sans-serif;width:44px;border-radius:50%}
+.oxHouse button:disabled{opacity:.46}
+.oxReply:not(:empty),.oxHint{margin:10px 0;background:#ffe5c1;color:#813412;padding:9px 12px;border-radius:11px;font-size:15px;line-height:1.44}
+.oxHint{background:#e4f2dc;color:#005248}
+.oxPath{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.oxPath span{flex:1 0 39%;display:grid;place-items:center;border:2px dashed #d9b481;border-radius:10px;background:#fff2d9;min-height:43px;padding:6px;font-size:15px}
+.oxPath .set,.oxTrip .set{border-style:solid;background:#dcefd8;color:#005a4e}
+.oxTrip{background:linear-gradient(135deg,#e0eac4,#c8e9ea);border-radius:13px;padding:8px}
+.oxTrip span{flex-basis:100%;min-height:32px;border-radius:22px;padding:4px;position:relative}
+.oxTrip span+span:before{content:'▼';position:absolute;top:-14px;color:#824015;font:14px sans-serif}
+.oxRelations>div{padding:8px 4px;gap:6px;font-size:.94rem;min-height:53px;border-bottom:1px dashed #cf9a5c}
+.oxRelations .current{border-radius:10px;background:#ffe4a8}
+.oxRelations span,.oxRelations b{flex:1}
+.oxRelations i{font-style:normal}
+.oxRelations{margin-bottom:12px}
+.oxTypes{background:#94542b;border-radius:12px;margin:10px auto;gap:1px;width:max-content;padding:7px}
+.oxTypes.loose{background:transparent;gap:13px}
+.oxTypes b{background:#6a331a;color:#ffdea0;border-radius:6px;padding:10px 17px;font-size:1.7rem}
+.oxTypes.loose b{background:#146e65;color:#fff4cb;box-shadow:0 4px 0 #194c46}
+.oxGauges{margin:10px 0}
+.oxGauges>div{flex:1;background:#faedcd;border-radius:12px;padding:11px 6px;font-size:.96rem}
+.oxMeter{display:flex;justify-content:center;gap:5px;margin:9px 0}
+.oxMeter i{width:25%;height:9px;border-radius:4px;background:#dacda8}
+.oxMeter .on{background:#107a74}.oxGauges>div:first-child .on{background:#b4590b}
+.oxNote{display:block;margin-top:12px}
+.office p.oxQuote,.office .oxPrompt{background:#055b52;color:#fff8dd;padding:18px}
+.oxPrompt b{color:#ffdc87;font-size:.92rem}
+.office .oxPrompt p{font-size:1.28rem;line-height:1.5;margin:5px 0 2px;text-wrap:balance}
+.office .opt{line-height:1.5;min-height:53px}
+.office .opt:disabled{opacity:.5}
+.office .oxResult{margin-top:12px;text-align:left}
+.oxResult.right h3{color:#006257}.oxResult.retry h3{color:#973a15}
+.oxResult .oxOther{border-top:1px dashed #c89453;padding-top:9px}
+.oxResult small{color:#6f3a15}
+.oxWin{text-align:left}.oxWin i{width:85px;flex:none}.oxWin b{font-size:1.13rem}
+.oxWin div p{margin-bottom:0}
+.oxCabinet .oxPick{flex-basis:28%}
+.oxPlay .oxSteps~.opts .opt,.oxPlay>.oxPrompt,.oxPlay>.oxResult{max-width:550px;margin-inline:auto}
+@media(max-width:670px){
+ #overlay.office{padding:12px 13px 14px;max-height:96dvh}
+ .office .oxTabs{gap:5px;margin:10px 0}.office .oxTabs .tag{font-size:14px;padding:5px 1px;min-height:40px}
+ .office .kids i{width:38px}.office .kids{margin:auto auto 12px}
+ .office h2{font-size:1.34rem;margin:3px 5px 10px}
+ .office .kicker{font-size:13px;letter-spacing:-.04em;padding:5px 8px}
+ .oxHero,.oxField,.oxEras,.oxList{grid-template-columns:1fr;gap:9px}
+ .office .oxHero{display:block;text-align:center;padding:12px}
+ .oxHero .oxArt{margin:0 auto 8px;width:100%}
+ .oxHero .painting{aspect-ratio:auto;height:clamp(90px,17dvh,165px);background-size:202% auto}
+ .office .oxHero h3{font-size:1.21rem}
+ .office .oxHero p{font-size:.96rem}
+ .oxHero b{font-size:14px}
+ .oxField>section:first-child .oxArt{display:none}
+ .office .oxField>section:first-child p{font-size:1.03rem;margin:0;line-height:1.43}
+ .office .oxField>section:first-child button{min-height:27px;padding:3px 8px}
+ .oxField .oxPanel{padding:12px}
+ .oxSteps{margin-bottom:11px}
+ .oxSteps span{font-size:13px}
+ .office .oxPick{font-size:.96rem;padding:8px 5px}
+ .oxNav{gap:6px;margin:12px 0 0}
+ .oxNav .small,.office .actions .small{font-size:14px;padding:6px 9px}
+ .oxCabinet .oxPick{flex-basis:40%}
+ .oxMetrics small,.oxCount{font-size:13px}.oxCount b,.oxMetrics strong{font-size:1.09rem}
+ .office .oxPrompt p{font-size:1.12rem}
+ .oxWin i{width:50px}
+ .oxWin{display:block;text-align:center}
+}
+@media(max-width:360px){
+ #overlay.office{padding:10px}
+ .office .oxTabs .tag{font-size:13px}
+ .office .actions{gap:6px}
+ .office .oxPanel .primary{min-width:36%;padding:6px 9px}
+ .oxHouse{gap:5px}
+ .oxStore{gap:5px}
+ .oxPick{flex-basis:44%}
+}
+.office .oxApply{background:#fff9e7;box-shadow:inset 0 0 0 1px #ca995d;padding:12px 14px;border-radius:14px}
+.oxApply b{color:#006257}.oxApply strong{color:#903a1e;font-size:15px}.office .oxApply p{font-size:.95rem;margin:6px 0}
+.office .oxGuide{font-size:.94rem;color:#6c3e1f;text-wrap:balance;margin:5px 0 15px}
+.oxPlay .opts .opt{width:100%}
+.oxPlay .oxPrompt{margin-inline:auto}

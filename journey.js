@@ -22,7 +22,7 @@ function beep(ok=0){
 function toast(t){clearTimeout(toastTimer);$('notice').textContent=t;$('notice').classList.add('show');toastTimer=setTimeout(()=>$('notice').classList.remove('show'),2300)}
 function close(){stopReading();if(dlg.open)dlg.close()}
 function modal(title,body,tag='',x='close'){
- stopReading();dlg.classList.remove('scene','withPdf','investigate','verdict');$('notice').classList.remove('show');
+ stopReading();dlg.classList.remove('scene','withPdf','investigate','verdict','office','oxPlay');$('notice').classList.remove('show');
  dlg.innerHTML=`${B(x,'×','close','aria-label="닫기"')}${tag?`<div class="kicker">${tag}</div>`:''}<h2 id="heading" tabindex="-1">${title}</h2>${body}`;
  dlg.classList.remove('wide');if(!dlg.open)dlg.showModal();$('heading').focus?.({preventScroll:true});dlg.scrollTop=0
 }
@@ -57,7 +57,7 @@ function hud(){
  names.map((n,i)=>B('profile:'+i,art('kid'+i)+`<span>${n}</span>`,'person '+(need===i?'target':''))).join('')+
  B('shelf',`<span class="star">★</span>${numDone()}`,'score','aria-label="별과 보물"')+
  B('sound',soundIcon(s.sound),'round',`aria-label="효과음 ${s.sound?'끄기':'켜기'}"`)+B('settings',gear,'round','aria-label="설정"');
- $('guidebar').innerHTML=B('dossier',shelfLabel(),'mapTab caseTab')+B('atlas','시대 지도','mapTab')+B('index','전 범위','mapTab')+B('exams','한능검','mapTab accent');
+ $('guidebar').innerHTML=B('oxHome','5천억 수사'+(dueIds().length||office.due().length?'<span class="alertDot" aria-label="복습 있음"></span>':''),'mapTab caseTab')+B('atlas','시대 지도','mapTab')+B('index','전 범위','mapTab')+B('exams','한능검','mapTab accent');
 }
 function route(){
  const c=room(),pts=spotXY[c.id].map(([x,y],i)=>[i===1&&matchMedia('(max-aspect-ratio:6/5)').matches?Math.max(57,x):x,y]),seq=[...pts].sort((a,b)=>a[1]-b[1]);
@@ -173,7 +173,7 @@ function chapter(i){
 }
 
 function hub(){
- modal('탐험 수첩',sub('lessons','큰별쌤 영상과 빈칸 도전')+sub('dossier','시간 탐정 · '+solvedCount()+' / 50 해결')+sub('collections','그림 도감 · 나의 발자취')+sub('index','전 범위 · 개념 탐험')+sub('atlas',art('glass')+'시대 지도 · 50개 미션')+sub('shelf',loot(2)+'모은 보물 '+s.earned.length+' / 12')+sub('exams',art('diary')+'한능검 · 모의시험과 기출')+sub('classic',art('scroll')+'백제 특별편 · 사라진 왕의 편지')+row(small('profile:0',names[0]+'의 기록'),small('profile:1',names[1]+'의 기록'),small('help','놀이 방법')),'★ '+numDone()+' / 50')
+ modal('탐험 수첩',sub('oxHome','시간 수사국 · 5,000억 가지 조합')+sub('lessons','큰별쌤 영상과 빈칸 도전')+sub('dossier','시간 탐정 · '+solvedCount()+' / 50 해결')+sub('collections','그림 도감 · 나의 발자취')+sub('index','전 범위 · 개념 탐험')+sub('atlas',art('glass')+'시대 지도 · 50개 미션')+sub('shelf',loot(2)+'모은 보물 '+s.earned.length+' / 12')+sub('exams',art('diary')+'한능검 · 모의시험과 기출')+sub('classic',art('scroll')+'백제 특별편 · 사라진 왕의 편지')+row(small('profile:0',names[0]+'의 기록'),small('profile:1',names[1]+'의 기록'),small('help','놀이 방법')),'★ '+numDone()+' / 50')
 }
 function setWho(i){s.player=i;save();paint()}
 function profile(i){
@@ -191,7 +191,7 @@ function settings(){
  modal('탐험 설정',`<div class="actions">${['함께',names[0]+' 혼자',names[1]+' 혼자'].map((x,i)=>B('solo:'+(i-1),x,'tag '+(s.solo===i-1?'selected':''))).join('')}</div><div class="note">함께 모드에서는 한 기기를 넘겨 가며 시간과 지도를 번갈아 맡아. 사건 수첩과 그림 도감에서 개인 기록을 바꿀 수 있어. 기억의 문은 시간 담당이 풀어. 지도 진도와 보물은 공유하고, 개인별 점수와 오답은 따로 남겨.</div>`+sub('rename','탐험가 별명 바꾸기')+sub('toggle','효과음 '+(s.sound?'켜짐':'꺼짐'))+sub('help','놀이 방법과 자료 출처')+row(small('wipeAsk','진도 초기화'),B('close','계속하기'))+`<p class="muted">${persist?'이 브라우저에만 저장돼. 기기끼리 동기화되지 않아.':'브라우저의 저장 기능이 꺼져 있어. 닫으면 기록이 사라져.'}</p>`)
 }
 function help(){
- modal('시간 여행 안내',`<div class="note"><b>시간 탐정</b><p>현장의 선택을 한 뒤 네 장 중 맞는 단서 두 장을 골라. 한 시대의 모든 사건을 해결하고 결전을 통과하면 인장을 받아. 수사는 지금 선택한 사람의 기록이야. 수첩에서 얼굴을 누르면 탐정이 바뀌어.</p><p>사건의 대화는 이해를 돕는 상상 장면이야. 최태성TV와 최태성 초등TV의 시대별 강의와 별채우기를 참고해 게임용으로 새로 썼어. 영상은 관련 주제를 공부하는 외부 자료야.</p><b>1. 연표</b><p>이야기 열기를 눌러 배경과 변화를 살펴봐. 미션을 시작하면 이야기와 맞는 연도를 골라. 보석을 누르거나 밀어도 돼.</p><b>2. 지도</b><p>장소 단서를 전하고 상대가 지도에서 장소를 찾아. 탐험 그림은 시대의 여러 공간을 한 화면에 모은 상상도야. 실제 위치나 국경을 표시하지 않아.</p><b>3. 기억의 문</b><p>읽은 단서를 가리고 질문에 답해. 모두 맞히면 시대마다 연표 퍼즐과 보물이 기다려.</p><b>4. 한능검</b><p>창작 문제로 공부하고 처음 보는 공식 기출을 풀어 봐. 100점은 게임의 목표야. 한 번 맞힌 점수로 실제 시험 성적을 예측할 수는 없어.</p></div>`+row(small('lessons','큰별쌤 영상'),small('sources','출제 근거'),small('settings','설정'),goin))
+ modal('시간 여행 안내',`<div class="note"><b>시간 수사국</b><p>지도에서 5천억 수사를 눌러 봐. 강의 40편의 주제 중 하나로 현장을 조사한 뒤 다섯 시대의 기록을 구별하고 결론을 내리는 게임이야. 40강 탭에서 조작 방식을 고르거나 사건 번호로 친구와 같은 문제를 풀 수 있어.</p><p>기억 점검에서 놓친 개념을 다시 만나. 하루 뒤에는 새로운 상황에 적용해 봐. 학습 기록에서 처음 맞힌 횟수와 복습 정답률을 따로 볼 수 있어.</p><b>시간 탐정</b><p>현장의 선택을 한 뒤 네 장 중 맞는 단서 두 장을 골라. 한 시대의 모든 사건을 해결하고 결전을 통과하면 인장을 받아. 수사는 지금 선택한 사람의 기록이야. 수첩에서 얼굴을 누르면 탐정이 바뀌어.</p><p>사건의 대화는 이해를 돕는 상상 장면이야. 최태성TV와 최태성 초등TV의 시대별 강의와 별채우기를 참고해 게임용으로 새로 썼어. 영상은 관련 주제를 공부하는 외부 자료야.</p><b>1. 연표</b><p>이야기 열기를 눌러 배경과 변화를 살펴봐. 미션을 시작하면 이야기와 맞는 연도를 골라. 보석을 누르거나 밀어도 돼.</p><b>2. 지도</b><p>장소 단서를 전하고 상대가 지도에서 장소를 찾아. 탐험 그림은 시대의 여러 공간을 한 화면에 모은 상상도야. 실제 위치나 국경을 표시하지 않아.</p><b>3. 기억의 문</b><p>읽은 단서를 가리고 질문에 답해. 모두 맞히면 시대마다 연표 퍼즐과 보물이 기다려.</p><b>4. 한능검</b><p>창작 문제로 공부하고 처음 보는 공식 기출을 풀어 봐. 100점은 게임의 목표야. 한 번 맞힌 점수로 실제 시험 성적을 예측할 수는 없어.</p></div>`+row(small('lessons','큰별쌤 영상'),small('sources','출제 근거'),small('settings','설정'),goin))
 }
 function sources(){
  modal('문제와 채점 기준',sub('lessons','최태성TV · 주제별 복습과 빈칸 도전')+`<div class="note"><b>실전 시험 방식</b><p>기본 4지선다 70분, 심화 5지선다 80분이야. 각각 50문제, 1~3점 차등 배점, 총점 100점이야. 60·70·80점부터 기본 6·5·4급, 심화 3·2·1급 구간이야.</p><b>공개 기출을 살펴본 방법</b><p>기본 61·63·64·66·67·69·71·73·75·77·79회와 심화 68~81회의 공개 풀이에서 번호별 주제와 점수를 확인했어. 문화유산 유추, 인물과 정책 연결, 순서와 지역사 등을 반영했어. 기본 79회, 심화 80·81회는 별도 정답 자료와도 대조했어.</p><p>창작 기본은 탐험 문제의 보기를 섞고, 심화는 다른 자료와 다섯 보기를 써. 배점 순서는 각각 79회 기본과 80회 심화를 참고했어. 각 모의시험은 한 세트라 다시 풀 때 지문은 같아.</p><b>자기 채점</b><p>공개 기출은 원본을 별도로 보고 답을 기록해. 정답과 배점, 추천 시대를 게임에 담았어. 연결 카드는 관련 배경지식이야. 해당 문항의 구체적인 풀이는 회차 해설에서 번호로 찾아봐. 복합 문제는 복습할 시대 하나를 추천해. 정정 공지가 있으면 공식 최종 정답표가 우선이야.</p></div>${row(ext('https://www.historyexam.go.kr/pageLink.do?link=examGuideline','공식 요강'),ext('https://www.historyexam.go.kr/pageLink.do?link=examInfo','출제 방향'),ext(docsLink,'시험 자료실'),ext('https://www.historyexam.go.kr/answer/list.do','공식 정답'),ext('https://five-talent.com/','회차별 공개 해설'),ext('https://contents.history.go.kr/','우리역사넷'))}`+row(small('exams','한능검으로')),'국사편찬위원회 · 공개 자료 기준')
@@ -263,18 +263,19 @@ function finishExam(){
 function results(){
  const p=last();if(!p)return profile(s.player);const {score,miss,counts,label}=evaluate(p);liveView='results';
  const pending=s.mistakes[s.player][examKey(p)]??=miss.slice();
- modal(score+'점 · '+label,`<p>${50-miss.length}개 정답 · 오답과 미응답 ${miss.length}개</p>${score===100?'<p>이번 세트는 만점이야! 다음에는 다른 회차에 도전해 봐.</p>':''}<div class="note">${Object.keys(counts).map(i=>B('train:'+i,nameOf(i)+' '+counts[i].join('/'),'eraScore')).join('')}</div>${row(...(miss.length?[...(pending.length?[B('repair','오답 구출 · '+pending.length+'개')]:['<strong class="seal">오답 구출 완료</strong>']),small('read:'+(pending[0]??miss[0]),'해설')]:[]),small('plan:'+(p.paper||(p.level?'deep':'basic')),'새 시험'),small('trophy','만점 도장'),small('exams','시험 선택'))}<p class="muted">번호를 누르면 정답과 복습할 내용을 볼 수 있어. 초록은 정답, 살구색은 오답과 미응답이야.</p>${testGrid(p,true)}`,names[s.player]+' · '+p.title);dlg.classList.add('wide')
+ modal(score+'점 · '+label,`<p>${50-miss.length}개 정답 · 오답과 미응답 ${miss.length}개</p>${score===100?'<p>이번 세트는 만점이야! 다음에는 다른 회차에 도전해 봐.</p>':''}<div class="note">${Object.keys(counts).map(i=>B('train:'+i,nameOf(i)+' '+counts[i].join('/'),'eraScore')).join('')}</div>${row(...(miss.length?[...(pending.length?[B('repair','오답 구출 · '+pending.length+'개')]:['<strong class="seal">오답 구출 완료</strong>']),small('read:'+(pending[0]??miss[0]),'해설')]:[]),small('plan:'+(p.paper||(p.level?'deep':'basic')),'새 시험'),...(miss.length?[small('oxStats','약점 수사')]:[]),small('trophy','만점 도장'),small('exams','시험 선택'))}<p class="muted">번호를 누르면 정답과 복습할 내용을 볼 수 있어. 초록은 정답, 살구색은 오답과 미응답이야.</p>${testGrid(p,true)}`,names[s.player]+' · '+p.title);dlg.classList.add('wide')
 }
 function readResult(i){
  const p=last(),right=correct(p,i),v=p.answers[i];let q=getQ(p,i),ch=idx(p,i);let miss=evaluate(p).miss;
  const tip=p.paper?coaches[orig(p).coaching[i]]:null;
  let note=p.paper?`<div class="note"><b>연결 카드 · ${tip[0]}</b><p>${tip[1]}</p><small>함께 살펴볼 시대 · ${nameOf(ch)}</small></div>${row(ext('https://five-talent.com/quiz/'+p.paper+'/explanation#q'+(i+1),'이 문항 해설 열기'),ext('https://www.historyexam.go.kr/answer/list.do','공식 정답'))}`:
  `${q.src?`<div class="source">${q.src}</div>`:''}<p>${q.stem}</p>${solution(q,v<0?-1:p.orders[i][v])}`;
- modal((i+1)+'번 · '+(right===v?'정답':v===-1?'미응답':'오답'),`<p>내 답 ${v<0?'없음':'①②③④⑤'[v]}　정답 ${'①②③④⑤'[right]}　${p.points[i]}점</p>${note}`+paperLesson(p,i)+row(small('caseList:'+ch,'시간 탐정'),small('story:'+chapters[ch].ids[0],'그림 이야기'),small('catalog:'+ch,'이 시대 개념'),small('chapter:'+ch,'시대 탐험'),small('last','채점표'),...(miss.length>1?[small('read:'+(miss.find(n=>n>i)??miss[0]),'다음 오답')]:[])),p.title)
+ modal((i+1)+'번 · '+(right===v?'정답':v===-1?'미응답':'오답'),`<p>내 답 ${v<0?'없음':'①②③④⑤'[v]}　정답 ${'①②③④⑤'[right]}　${p.points[i]}점</p>${note}`+paperLesson(p,i)+row(small('oxExam:'+i,'연계 수사'),small('caseList:'+ch,'시간 탐정'),small('story:'+chapters[ch].ids[0],'그림 이야기'),small('catalog:'+ch,'이 시대 개념'),small('chapter:'+ch,'시대 탐험'),small('last','채점표'),...(miss.length>1?[small('read:'+(miss.find(n=>n>i)??miss[0]),'다음 오답')]:[])),p.title)
 }
 
 function menu(a){
  const [cmd,n]=a.split(':'),i=+n,p=active();
+ if(cmd.startsWith('ox'))return office.action(cmd,i);
  if(p&&p.end<=today()&&['jump','flag','mark','submit','finishTest'].includes(cmd))return finishExam();
  if(!['sound','toggle','answer','listen','match','checkTiles','act','pickTerm','fix'].includes(cmd))beep();
  switch(cmd){
