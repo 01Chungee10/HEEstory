@@ -107,3 +107,34 @@
 .ctTabs button{font-size:clamp(.81rem,3.45vw,.98rem)}
 .ctSort .fixed b{background:#086858}
 @media(max-width:365px){.ctTabs{gap:1px}.ctTabs button{font-size:.76rem}.ctFilters button.small{font-size:.8rem;padding:4px 6px}}
+.ctLenses{display:flex;align-items:stretch;justify-content:center;gap:5px;margin:13px 0 0}
+.ctLens{background:#fef8dd;border:1px solid #bd8845;border-radius:13px;padding:6px 7px;min-height:40px;flex:1;font-size:.91rem}
+.ctLens[aria-pressed=true]{background:#075f51;color:#fff7cd;border-color:#004939}
+#overlay.ct .ctCredit{color:#6a4527;font-size:.84rem;line-height:1.5;margin:12px auto 8px}
+.ct .ctText{text-decoration:underline;color:#04634f;font-size:.93rem;min-height:34px}
+#ctRows{scroll-margin-top:58px}
+.ct .ctPaged select{font-size:.94rem}
+.ctLine span small{display:block;font-size:.78rem;line-height:1.24;margin-top:-3px;padding-bottom:4px}
+.ctLine span:has(small){display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:5px}
+.ctLine em{white-space:nowrap}.ctLine span:has(small):after{top:calc(50% - 6px)}
+.ctLine b,.ctOption,.ctOrder>div{overflow-wrap:anywhere}
+.ctOrigin small{font-family:monospace;user-select:all}
+.ctQGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.ctQCard{display:grid;grid-template-columns:auto 1fr;text-align:left;padding:13px;gap:5px 9px;border-radius:14px;border:1px solid #d2a369;background:#fffbeb;box-shadow:0 2px 0 #a57045;align-content:start}
+.ctQCard b{color:#975111}.ctQCard span{text-align:right;font-size:.86rem}
+.ctQCard small,.ctQCard strong{grid-column:span 2}
+.ctQCard strong{color:var(--mint);font-size:1.08rem}.ctQCard small{font-size:.84rem}
+@media(max-width:615px){
+ .ctQGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ctQCard{padding:11px 8px;gap:6px 3px}
+ .ctQCard span{font-size:.77rem}
+ .ctLenses{gap:3px}
+ .ctLens{font-size:.82rem;padding:6px 2px}
+ .ctLens:last-child{flex:1.25}
+ .ctLine span small{font-size:.7rem}
+ .ct .ctPaged select{padding-inline:3px;font-size:.88rem}
+}
+@media(max-width:360px){
+ .ctLens{font-size:.76rem}.ctQCard b{font-size:.86rem}
+}
+.ct .ctSample{width:100%;margin:0 0 12px;min-height:42px;background:#e5f4e8;color:#074f43;border:1px solid #8abdab;box-shadow:0 2px 0 #8abdab;font-size:.97rem}
